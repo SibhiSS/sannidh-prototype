@@ -28,7 +28,7 @@ export default function BookForm({ serviceKey }: { serviceKey: string }) {
 
   const next = () => {
     const details: Record<string, string> = Object.fromEntries(chosen.map((p) => [p.name, `× ${qty[p.id]}`]))
-    if (note.trim()) details.Note = note.trim()
+    if (!s.health && note.trim()) details.Note = note.trim()
     details.When = slotText(slot)
     setDraft({
       service: s.key,
@@ -135,12 +135,16 @@ export default function BookForm({ serviceKey }: { serviceKey: string }) {
 
       <SlotPicker value={slot} onChange={setSlot} />
 
-      <label className="mt-6 block">
-        <span className="mb-2 block text-sm font-semibold">
-          Anything we should know? <span className="font-normal text-muted">(optional)</span>
-        </span>
-        <textarea rows={2} className={input} value={note} onChange={(e) => setNote(e.target.value)} />
-      </label>
+      {s.health ? (
+        <p className="mt-6 rounded-card bg-tile p-4 text-meta text-muted">Please do not type medical details here. The team will call you to ask what they need to know.</p>
+      ) : (
+        <label className="mt-6 block">
+          <span className="mb-2 block text-sm font-semibold">
+            Anything we should know? <span className="font-normal text-muted">(optional)</span>
+          </span>
+          <textarea rows={2} className={input} value={note} onChange={(e) => setNote(e.target.value)} />
+        </label>
+      )}
     </Screen>
   )
 }

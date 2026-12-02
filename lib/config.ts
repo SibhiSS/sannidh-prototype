@@ -40,13 +40,14 @@ export const SERVICES = [
   { key: 'laundry', name: 'Laundry', image: '/images/services/laundry.webp', href: '/book/laundry', eta: '24 hrs', core: false },
   { key: 'ac', name: 'AC service', image: '/images/services/ac.webp', href: '/book/ac', eta: 'Same day', core: false },
   { key: 'pest', name: 'Pest control', image: '/images/services/pest.webp', href: '/book/pest', eta: 'Next day', core: false },
+  { key: 'health', name: 'Health at home', image: '/images/services/health.webp', href: '/book/health', eta: 'Same day', core: false },
 ] as const
 export const serviceImage = (key: string) => SERVICES.find((s) => s.key === key)?.image ?? SERVICES[0].image
 
 // Services you pick packages for (cleaning, laundry, AC, pest control). All prices are demo estimates.
 export type Pack = { id: string; name: string; price: number; time: string; includes: string[] }
 export type Option = { key: string; name: string; image: string; packs: Pack[] }
-export type BookableService = { key: string; name: string; intro: string; options: Option[] }
+export type BookableService = { key: string; name: string; intro: string; options: Option[]; health?: boolean }
 const IMG = '/images/options/'
 export const BOOKABLE: BookableService[] = [
   {
@@ -127,6 +128,33 @@ export const BOOKABLE: BookableService[] = [
       ] },
     ],
   },
+  {
+    // Health at home: a plain booking only. No medical details are collected (plan section 7), so the form has no free-text box.
+    key: 'health', name: 'Health at home', health: true,
+    intro: 'Book a visit and the team will call you to confirm. Please do not type medical details in this app.',
+    options: [
+      { key: 'physio', name: 'Physiotherapy', image: IMG + 'health-physio.webp', packs: [
+        { id: 'p-1', name: 'Physiotherapy session at home', price: 800, time: '45 mins', includes: ['One session at your address', 'Booked by phone after you confirm'] },
+        { id: 'p-5', name: 'Package of 5 sessions', price: 3500, time: '45 mins each', includes: ['Five sessions at your address', 'Dates fixed together on a call'] },
+      ] },
+      { key: 'vitals', name: 'Vitals check', image: IMG + 'health-vitals.webp', packs: [
+        { id: 'v-1', name: 'Vitals check visit', price: 299, time: '20 mins', includes: ['Blood pressure, pulse, oxygen level and temperature measured', 'Readings written down for you'] },
+        { id: 'v-4', name: 'Weekly vitals check, 4 visits', price: 999, time: '20 mins each', includes: ['One visit a week for 4 weeks', 'Readings written down for you'] },
+      ] },
+      { key: 'checkup', name: 'Health checkup', image: IMG + 'health-checkup.webp', packs: [
+        { id: 'c-b', name: 'Basic health checkup', price: 999, time: 'About 30 mins', includes: ['Samples collected at home', 'Reports come from the lab'] },
+        { id: 'c-f', name: 'Full body checkup', price: 1999, time: 'About 45 mins', includes: ['Samples collected at home', 'Reports come from the lab'] },
+      ] },
+      { key: 'blood', name: 'Blood tests', image: IMG + 'health-blood.webp', packs: [
+        { id: 'bt-s', name: 'Blood sugar test', price: 150, time: '15 mins', includes: ['Sample collected at home'] },
+        { id: 'bt-h', name: 'Haemoglobin (Hb) test', price: 150, time: '15 mins', includes: ['Sample collected at home'] },
+        { id: 'bt-l', name: 'Lipid profile', price: 500, time: '15 mins', includes: ['Sample collected at home', 'Fasting may be needed. The team will tell you'] },
+      ] },
+      { key: 'medicine', name: 'Medicine delivery', image: IMG + 'health-medicine.webp', packs: [
+        { id: 'm-d', name: 'Medicine delivery from a nearby pharmacy', price: 40, time: 'Same day', includes: ['Delivery charge only. Medicines are billed separately', 'Send your prescription on WhatsApp after you book'] },
+      ] },
+    ],
+  },
 ]
 export const startingPrice = (s: BookableService) => Math.min(...s.options.flatMap((o) => o.packs.map((p) => p.price)))
 
@@ -145,11 +173,11 @@ export const VEHICLES = [
 ]
 
 // Coming soon: Nithya's list of services to add (answers [OPEN-8]). Not bookable. Spelling tidied, wording kept.
-// Home cleaning, washing clothes and ironing are already live, so they are not repeated here.
+// Already live, so not repeated: home cleaning, washing clothes, ironing, and (since the demo) physiotherapy, vitals, health checkup, blood tests and medicine delivery under Health at home.
 export type SoonItem = { name: string; icon: string }
 export const COMING_SOON: { group: string; items: SoonItem[] }[] = [
   { group: 'Personal care', items: [
-    { name: 'Hair cut services', icon: 'scissors' }, { name: 'Massage', icon: 'massage' }, { name: 'Physiotherapy', icon: 'walk' },
+    { name: 'Hair cut services', icon: 'scissors' }, { name: 'Massage', icon: 'massage' },
   ] },
   { group: 'Home and errands', items: [
     { name: 'Home cooking', icon: 'cooking' }, { name: 'Pet care', icon: 'paw' }, { name: 'Gardening support', icon: 'plant' },
@@ -158,10 +186,6 @@ export const COMING_SOON: { group: string; items: SoonItem[] }[] = [
   { group: 'Faith and community', items: [
     { name: 'Bhajans / Prayer meeting', icon: 'music' }, { name: 'Ritual services at home', icon: 'fire' }, { name: 'Sastrigal services', icon: 'book' },
     { name: 'Flower selling during functions', icon: 'flower' }, { name: 'Recreation events organising', icon: 'confetti' },
-  ] },
-  { group: 'Health', items: [
-    { name: 'Vitals monitoring', icon: 'heartbeat' }, { name: 'Periodic health checkup services', icon: 'steth' },
-    { name: 'Blood test measuring', icon: 'drop' }, { name: 'Medicine delivery', icon: 'pill' },
   ] },
 ]
 

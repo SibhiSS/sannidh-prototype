@@ -47,3 +47,5 @@ Unsplash licence (free to use, no attribution required). Centre-cropped to 4:3, 
 - `ac-service` 1792799888905-8696bd32a11a, `ac-repair` 1792799881226-e841c0f9c125, `ac-install` 1759772238012-9d5ad59ae637
 - `pest-cockroach` 1670989292166-8b20b9530438, `pest-mosquito` 1593999094742-4f5280054b23, `pest-general` 1581578017093-cd30fce4eeb7
 - `repair-plumbing` 1652472560004-f673d74f3641, `repair-electrical` 1767514536570-83d70c024247, `repair-carpentry` 1759523121247-76be6b3490b2
+- Health at home: `health-physio` 1649751361457-01d3a696c7e6, `health-vitals` 1615486511484-92e172cc4fe0, `health-checkup` 1763070282903-cbe9922ab7ab, `health-blood` 1579154341184-22069e4614d2, `health-medicine` 1577401132921-cb39bb0adcff
+- `/public/images/services/health.webp`: cut-out of the `health-checkup` stethoscope photo

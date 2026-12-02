@@ -15,6 +15,7 @@ const EXTRA_WORDS: Record<string, string> = {
   laundry: 'wash iron clothes dhobi',
   ac: 'air conditioner cooling technician',
   pest: 'cockroach insects mosquito termite rat',
+  health: 'doctor nurse physio physiotherapy bp sugar blood test vitals checkup medicine pharmacy',
 }
 
 // What the search box can open. Plain keyword match, no backend.
