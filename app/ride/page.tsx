@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { VEHICLES, money } from '@/lib/config'
 import { useStore } from '@/lib/store'
-import { Art, DateTimeFields, Icon, NOW, Screen, btn, input, whenOk, whenText, type When } from '@/components/ui'
+import { DateTimeFields, Photo, Icon, NOW, Screen, btn, input, whenOk, whenText, type When } from '@/components/ui'
 
 export default function Ride() {
   const { selected, targets, setDraft } = useStore()
@@ -81,14 +81,15 @@ export default function Ride() {
             role="radio"
             aria-checked={vehicle.key === v.key}
             onClick={() => setVehicle(v)}
-            className={`flex h-24 w-full items-center gap-4 rounded-2xl px-4 text-left ${vehicle.key === v.key ? 'border-4 border-brand bg-brand-light/30' : 'border-2 border-zinc-200'}`}
+            className={`flex w-full items-center gap-3 rounded-2xl p-2.5 text-left ${vehicle.key === v.key ? 'border-brand bg-brand-light/30 ring-2 ring-brand' : 'border-zinc-200'} border-2`}
           >
-            <Art src={v.icon} size={56} />
-            <span className="flex-1">
+            <Photo src={v.photo} className="h-20 w-28 rounded-xl" sizes="112px" />
+            <span className="min-w-0 flex-1">
               <span className="block text-xl font-bold">
                 {v.key} <span className="text-sm font-normal text-zinc-500">· {v.seats} seats</span>
               </span>
-              <span className="block text-sm text-zinc-600">{v.eta}</span>
+              <span className="block truncate text-sm text-zinc-600">{v.note}</span>
+              <span className="block text-sm text-zinc-500">{v.eta}</span>
             </span>
             <span className="text-right">
               <span className="block text-xs text-zinc-500">from</span>

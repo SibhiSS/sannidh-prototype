@@ -57,6 +57,15 @@ export function Art({ src, size, className = '' }: { src: string; size: number; 
   return <Image src={src} alt="" width={size} height={size} unoptimized className={className} />
 }
 
+// Real photo, cropped to fill its box (credits in public/assets/CREDITS.md).
+export function Photo({ src, className = '', sizes = '96px' }: { src: string; className?: string; sizes?: string }) {
+  return (
+    <span className={`relative block shrink-0 overflow-hidden bg-zinc-100 ${className}`}>
+      <Image src={src} alt="" fill sizes={sizes} className="object-cover" />
+    </span>
+  )
+}
+
 const TABS = [
   { href: '/', label: 'Home', icon: 'home' },
   { href: '/orders', label: 'My orders', icon: 'list' },

@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { GROCERY_CUTOFF, GROCERY_ITEMS, money } from '@/lib/config'
 import { useStore } from '@/lib/store'
-import { Art, Screen } from '@/components/ui'
+import { Art, Photo, Screen } from '@/components/ui'
 
 const CATEGORIES = [...new Set(GROCERY_ITEMS.map((i) => i.category))]
 
@@ -38,9 +38,7 @@ export default function Groceries() {
                 const n = qty[i.id] ?? 0
                 return (
                   <li key={i.id} className="flex items-center gap-3 py-3">
-                    <span className="grid size-16 shrink-0 place-items-center rounded-xl bg-zinc-50">
-                      <Art src={i.icon} size={44} />
-                    </span>
+                    <Photo src={i.photo} className="size-20 rounded-2xl" sizes="80px" />
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold">{i.name}</p>
                       <p className="text-sm text-zinc-500">{i.unit}</p>
