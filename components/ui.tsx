@@ -190,9 +190,9 @@ export function Chip({ children }: { children: ReactNode }) {
   )
 }
 
-type TileProps = { label: string; image?: string; icon?: IconName; chip?: string; href?: string; onClick?: () => void }
+type TileProps = { label: string; image?: string; icon?: IconName; chip?: string; href?: string; onClick?: () => void; className?: string }
 // Service tile: pale neutral square with a cut-out photo (or an icon), chip on the photo, label below.
-export function Tile({ label, image, icon, chip, href, onClick }: TileProps) {
+export function Tile({ label, image, icon, chip, href, onClick, className = '' }: TileProps) {
   const body = (
     <>
       <span className="relative block aspect-square w-full overflow-hidden rounded-card bg-tile">
@@ -203,7 +203,7 @@ export function Tile({ label, image, icon, chip, href, onClick }: TileProps) {
           </span>
         )}
         {chip && (
-          <span className="absolute bottom-1.5 left-1.5">
+          <span className="absolute bottom-1.5 left-1.5 max-w-[calc(100%-12px)] truncate">
             <Chip>{chip}</Chip>
           </span>
         )}
@@ -211,7 +211,7 @@ export function Tile({ label, image, icon, chip, href, onClick }: TileProps) {
       <span className="mt-2 line-clamp-2 text-label font-semibold text-ink">{label}</span>
     </>
   )
-  const cls = 'flex min-h-12 flex-col text-left active:opacity-70 simple:min-h-14'
+  const cls = `flex min-h-12 flex-col text-left active:opacity-70 simple:min-h-14 ${className}`
   return href ? (
     <Link href={href} className={cls}>
       {body}

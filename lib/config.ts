@@ -31,12 +31,26 @@ export const GROCERY_ITEMS: GroceryItem[] = [
 ]
 
 // image: cut-out photo on a transparent background, shown on the neutral tile colour.
+// core: shown in Simple mode; the rest are hidden there so elderly users see three large tiles.
 export const SERVICES = [
-  { key: 'repairs', name: 'Home repairs', image: '/images/services/repairs.webp', href: null, eta: '60 mins' },
-  { key: 'groceries', name: 'Groceries & vegetables', image: '/images/services/groceries.webp', href: '/groceries', eta: 'By 8 AM' },
-  { key: 'ride', name: 'Book a ride', image: '/images/services/ride.webp', href: '/ride', eta: '5 mins' },
+  { key: 'repairs', name: 'Home repairs', image: '/images/services/repairs.webp', href: null, eta: '60 mins', core: true },
+  { key: 'groceries', name: 'Groceries & vegetables', image: '/images/services/groceries.webp', href: '/groceries', eta: 'By 8 AM', core: true },
+  { key: 'ride', name: 'Book a ride', image: '/images/services/ride.webp', href: '/ride', eta: '5 mins', core: true },
+  { key: 'cleaning', name: 'House cleaning', image: '/images/services/cleaning.webp', href: '/book/cleaning', eta: 'Today', core: false },
+  { key: 'laundry', name: 'Laundry', image: '/images/services/laundry.webp', href: '/book/laundry', eta: '24 hrs', core: false },
+  { key: 'ac', name: 'AC service', image: '/images/services/ac.webp', href: '/book/ac', eta: 'Same day', core: false },
+  { key: 'pest', name: 'Pest control', image: '/images/services/pest.webp', href: '/book/pest', eta: 'Next day', core: false },
 ] as const
 export const serviceImage = (key: string) => SERVICES.find((s) => s.key === key)?.image ?? SERVICES[0].image
+
+// Booking details for the visit-style services (same flow as home repairs). Charges are demo estimates.
+export type BookableService = { key: string; name: string; charge: { label: string; amount: number }; intro: string; question: string; issues: string[] }
+export const BOOKABLE: BookableService[] = [
+  { key: 'cleaning', name: 'House cleaning', charge: { label: 'Starting price', amount: 599 }, intro: 'Starting price shown. The team confirms the final price on a call before they arrive.', question: 'What needs cleaning?', issues: ['Kitchen', 'Bathrooms', 'Whole home', 'Sofa and carpet'] },
+  { key: 'laundry', name: 'Laundry', charge: { label: 'Pickup charge', amount: 49 }, intro: 'We pick up from the address and bring it back within 24 hours. Washing is charged by weight.', question: 'What do you need?', issues: ['Wash and fold', 'Wash and iron', 'Ironing only', 'Blankets and bedsheets'] },
+  { key: 'ac', name: 'AC service', charge: { label: 'Visit charge', amount: 299 }, intro: 'The technician tells you the repair cost before starting. You pay only after the work is done.', question: 'What is the problem?', issues: ['Regular servicing', 'Not cooling', 'Water leaking', 'Gas refill', 'New installation'] },
+  { key: 'pest', name: 'Pest control', charge: { label: 'Inspection charge', amount: 299 }, intro: 'The technician inspects first and quotes the treatment before starting.', question: 'Which pest?', issues: ['Cockroaches', 'Mosquitoes', 'Ants', 'Termites', 'Rats'] },
+]
 
 export const REPAIR_TYPES = [
   { key: 'plumbing', name: 'Plumbing', icon: 'pipe', visit: 199, issues: ['Tap leaking', 'Drain blocked', 'Toilet flush', 'Water motor / tank'] },
@@ -52,7 +66,8 @@ export const VEHICLES = [
   { key: 'SUV', photo: '/assets/vehicles/suv.jpg', from: 220, eta: 'About 10 mins away', seats: 6, note: 'For family trips and luggage' },
 ]
 
-export const COMING_SOON = ['medicine delivery', 'doctor visits', 'lab tests']
+// Health services are handled by other faculty contacts (plan section 2), so they stay text-only.
+export const COMING_SOON = ['medicine delivery', 'doctor visits', 'lab tests', 'elder care']
 
 export const serviceName = (key: string) => SERVICES.find((s) => s.key === key)?.name ?? key
 export const money = (n: number) => `₹${n.toLocaleString('en-IN')}`

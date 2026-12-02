@@ -3,17 +3,26 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { APP_NAME, CALL_NUMBER, COMING_SOON, GROCERY_ITEMS, REPAIR_TYPES, SERVICES, serviceImage, serviceName } from '@/lib/config'
+import { APP_NAME, BOOKABLE, CALL_NUMBER, COMING_SOON, GROCERY_ITEMS, REPAIR_TYPES, SERVICES, money, serviceImage, serviceName } from '@/lib/config'
 import { useStore, type Order } from '@/lib/store'
 import { Avatar, Icon, OrderingFor, Sheet, SimpleToggle, Tile, addBtn, type IconName } from '@/components/ui'
 
-const HINTS = ['plumber', 'vegetables', 'auto ride']
+const HINTS = ['plumber', 'vegetables', 'auto ride', 'AC service', 'house cleaning']
+
+// Extra words people might type for each bookable service.
+const EXTRA_WORDS: Record<string, string> = {
+  cleaning: 'clean maid sweep mop deep',
+  laundry: 'wash iron clothes dhobi',
+  ac: 'air conditioner cooling technician',
+  pest: 'cockroach insects mosquito termite rat',
+}
 
 // What the search box can open. Plain keyword match, no backend.
 const SHORTCUTS = [
   ...REPAIR_TYPES.map((t) => ({ label: t.name, sub: `Home repairs · ₹${t.visit} visit`, href: `/repairs/${t.key}`, words: `${t.name} ${t.key} repair ${t.issues.join(' ')} plumber electrician carpenter` })),
   { label: 'Groceries & vegetables', sub: 'Delivered by 8 AM', href: '/groceries', words: `groceries vegetables grocery ${GROCERY_ITEMS.map((i) => i.name).join(' ')}` },
   { label: 'Book a ride', sub: 'Auto, Mini, Sedan, SUV', href: '/ride', words: 'ride auto cab taxi car sedan suv mini' },
+  ...BOOKABLE.map((b) => ({ label: b.name, sub: `${b.charge.label} ${money(b.charge.amount)}`, href: `/book/${b.key}`, words: `${b.name} ${b.issues.join(' ')} ${EXTRA_WORDS[b.key] ?? ''}` })),
 ]
 
 function SearchBar() {
@@ -71,9 +80,24 @@ function SearchBar() {
   )
 }
 
+// One line from real data: the most recent order that is still on its way.
+function ActiveOrder() {
+  const { orders } = useStore()
+  const o = orders.find((x) => x.status === 'sent' || x.status === 'confirmed')
+  if (!o) return null
+  return (
+    <Link href="/orders" className="mt-3 flex min-h-10 items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-meta font-semibold text-white">
+      <span className="line-clamp-2 min-w-0 flex-1">
+        {o.title} for {o.forName || 'you'} · {o.status === 'sent' ? 'Request sent' : 'Confirmed'}
+      </span>
+      <Icon d="right" className="size-4 shrink-0" />
+    </Link>
+  )
+}
+
 function Header() {
   return (
-    <header className="bg-linear-to-b from-primary from-75% to-bg px-4 pt-[calc(8px+env(safe-area-inset-top))] pb-6 text-white">
+    <header className="bg-linear-to-b from-primary from-[90%] to-bg px-4 pt-[calc(8px+env(safe-area-inset-top))] pb-9 text-white">
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="text-[17px] font-extrabold tracking-tight">{APP_NAME}</span>
@@ -92,6 +116,7 @@ function Header() {
       <div className="mt-1">
         <OrderingFor header />
       </div>
+      <ActiveOrder />
     </header>
   )
 }
@@ -123,13 +148,14 @@ export default function Home() {
       <main className="pb-6">
         <section className="px-4 pt-1">
           <h2 className="sr-only">Services</h2>
-          <div className="grid grid-cols-3 gap-3 simple:grid-cols-2 simple:gap-4">
+          <div className="grid grid-cols-4 gap-x-2.5 gap-y-4 simple:grid-cols-2 simple:gap-4">
             {SERVICES.map((s) => (
               <Tile
                 key={s.key}
                 image={s.image}
                 label={s.name}
                 chip={s.eta}
+                className={s.core ? '' : 'simple:hidden'}
                 href={s.href ?? undefined}
                 onClick={s.href ? undefined : () => setRepairs(true)}
               />
@@ -202,7 +228,7 @@ export default function Home() {
                   <p className="mt-0.5 line-clamp-2 text-meta text-muted">
                     For {o.forName || 'you'} · {o.address.label}
                   </p>
-                  <div className="mt-2 flex justify-end">
+                  <div className="mt-auto flex justify-end pt-2">
                     <Link href={o.href} className={`${addBtn} h-8`}>
                       Book
                     </Link>

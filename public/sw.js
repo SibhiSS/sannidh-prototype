@@ -2,10 +2,10 @@
 // Pages: network first, cached copy if offline, /offline as the last resort.
 // Static files and images: served from cache, refreshed in the background.
 // Bump VERSION to drop old caches after a deploy that changes this file.
-const VERSION = 'v1'
+const VERSION = 'v2'
 const PAGES = `sannidh-pages-${VERSION}`
 const ASSETS = `sannidh-assets-${VERSION}`
-const PRECACHE = ['/', '/offline', '/groceries', '/ride', '/orders', '/family', '/profile', '/confirm', '/done', '/icons/icon-192.png']
+const PRECACHE = ['/', '/offline', '/groceries', '/ride', '/orders', '/family', '/profile', '/confirm', '/done', '/book/cleaning', '/book/laundry', '/book/ac', '/book/pest', '/icons/icon-192.png']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

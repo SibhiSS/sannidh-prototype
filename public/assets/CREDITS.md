@@ -5,6 +5,10 @@ Background removed (rembg, isnet-general-use), transparent WebP, 640×640.
 - `repairs.webp`: Unsplash photo-1581619897692-ebbf1c3883ae (Unsplash licence)
 - `groceries.webp`: composite of the coriander, banana, carrot, onion and tomato cut-outs listed below
 - `ride.webp`: Unsplash photo-1760818860357-72a6160ec23a (Unsplash licence)
+- `cleaning.webp`: Unsplash photo-1528740561666-dc2479dc08ab (birefnet-general-lite cut-out, cropped)
+- `laundry.webp`: Unsplash photo-1630329273801-8f629dba0a72
+- `ac.webp`: Unsplash photo-1759772238012-9d5ad59ae637 (cropped)
+- `pest.webp`: Unsplash photo-1581578017093-cd30fce4eeb7
 
 Icons: Phosphor Icons (`@phosphor-icons/react`, MIT licence), SVG.
 

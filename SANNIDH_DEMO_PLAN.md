@@ -48,6 +48,9 @@ Stack: Next.js + Supabase, delivered as a web app (installable PWA). Android app
 - **Supabase (1 Dec 2026):** new hosted project, Mumbai region (ap-south-1).
 - **Front end first (1 Dec 2026):** backend (Supabase project, Twilio, auth) is on hold. Build the front end only, from mock-ups and inspiration apps Sibhi shares. This overrides the Section 9 build order until Sibhi says otherwise.
 - **Demo data (1 Dec 2026):** overrides rule 5 for the demo build. Claude fills sample people, addresses, orders, grocery items and estimated Chennai prices, clearly marked as demo. WhatsApp and Call us use Sibhi's number 9789662300. The home screen gets an Urban Company style look with a scrolling banner. Colours are Claude's choice until Sibhi says otherwise.
+- **Restyle (2 Dec 2026):** home screen follows a dense grid layout (teal header, sticky search, photo tiles, Book again row) in Sannidh teal with Plus Jakarta Sans and Phosphor icons. Simple mode switches design tokens via `<html data-simple>`.
+- **PWA (2 Dec 2026):** `[PROPOSED-1]` approved. Installable manifest, icons and an offline service worker (`public/sw.js`). Deployed at sannidh.vercel.app (`[OPEN-14]`: Vercel).
+- **More services (2 Dec 2026):** house cleaning, laundry, AC service and pest control are bookable through one generic form (`/book/[service]`). Medicine delivery, doctor visits, lab tests and elder care stay as the text-only "Coming soon" line, because healthcare belongs to other faculty (see above). Prices are demo estimates. Simple mode shows only repairs, groceries and rides.
 - **Login (1 Dec 2026):** `[PROPOSED-11]` approved. Phone OTP with Supabase test numbers. Sibhi sets up a Twilio account (hosted Supabase requires an SMS provider even for test numbers) and adds its keys in the Supabase dashboard.
 
 ---
