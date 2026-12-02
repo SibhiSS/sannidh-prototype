@@ -1,0 +1,23 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-body), Arial, sans-serif;
+  /* Demo brand colour, Claude's pick until Sibhi chooses (plan 6.3). Teal-800 keeps white text above 4.5:1 contrast. */
+  --color-brand: #115e59;
+  --color-brand-light: #ccfbf1;
+}
+
+:root {
+  color-scheme: light;
+}
+
+body {
+  color: #111;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
