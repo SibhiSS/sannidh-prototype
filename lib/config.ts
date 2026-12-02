@@ -13,21 +13,21 @@ export const GROCERY_CUTOFF = 'Order by 9 PM, delivered by 8 AM tomorrow' // [PR
 
 export type GroceryItem = { id: string; name: string; unit: string; price: number; photo: string; category: string }
 export const GROCERY_ITEMS: GroceryItem[] = [
-  { id: 'tomato', name: 'Tomato', unit: '1 kg', price: 40, photo: '/assets/grocery/tomato.jpg', category: 'Vegetables & fruits' },
-  { id: 'onion', name: 'Onion', unit: '1 kg', price: 45, photo: '/assets/grocery/onion.jpg', category: 'Vegetables & fruits' },
-  { id: 'potato', name: 'Potato', unit: '1 kg', price: 40, photo: '/assets/grocery/potato.jpg', category: 'Vegetables & fruits' },
-  { id: 'carrot', name: 'Carrot', unit: '500 g', price: 35, photo: '/assets/grocery/carrot.jpg', category: 'Vegetables & fruits' },
-  { id: 'beans', name: 'Beans', unit: '500 g', price: 40, photo: '/assets/grocery/beans.jpg', category: 'Vegetables & fruits' },
-  { id: 'coriander', name: 'Coriander leaves', unit: '1 bunch', price: 10, photo: '/assets/grocery/coriander.jpg', category: 'Vegetables & fruits' },
-  { id: 'banana', name: 'Banana', unit: '1 dozen', price: 60, photo: '/assets/grocery/banana.jpg', category: 'Vegetables & fruits' },
-  { id: 'milk', name: 'Milk', unit: '500 ml', price: 28, photo: '/assets/grocery/milk.jpg', category: 'Dairy & eggs' },
-  { id: 'curd', name: 'Curd', unit: '500 g', price: 40, photo: '/assets/grocery/curd.jpg', category: 'Dairy & eggs' },
-  { id: 'eggs', name: 'Eggs', unit: '6 pieces', price: 42, photo: '/assets/grocery/eggs.jpg', category: 'Dairy & eggs' },
-  { id: 'rice', name: 'Ponni rice', unit: '1 kg', price: 65, photo: '/assets/grocery/rice.jpg', category: 'Rice, dal & oil' },
-  { id: 'dal', name: 'Toor dal', unit: '1 kg', price: 160, photo: '/assets/grocery/dal.jpg', category: 'Rice, dal & oil' },
-  { id: 'atta', name: 'Wheat atta', unit: '1 kg', price: 55, photo: '/assets/grocery/atta.jpg', category: 'Rice, dal & oil' },
-  { id: 'oil', name: 'Groundnut oil', unit: '1 litre', price: 180, photo: '/assets/grocery/oil.jpg', category: 'Rice, dal & oil' },
-  { id: 'sugar', name: 'Sugar', unit: '1 kg', price: 45, photo: '/assets/grocery/sugar.jpg', category: 'Rice, dal & oil' },
+  { id: 'tomato', name: 'Tomato', unit: '1 kg', price: 40, photo: '/assets/items/tomato.jpg', category: 'Vegetables & fruits' },
+  { id: 'onion', name: 'Onion', unit: '1 kg', price: 45, photo: '/assets/items/onion.jpg', category: 'Vegetables & fruits' },
+  { id: 'potato', name: 'Potato', unit: '1 kg', price: 40, photo: '/assets/items/potato.jpg', category: 'Vegetables & fruits' },
+  { id: 'carrot', name: 'Carrot', unit: '500 g', price: 35, photo: '/assets/items/carrot.jpg', category: 'Vegetables & fruits' },
+  { id: 'beans', name: 'Beans', unit: '500 g', price: 40, photo: '/assets/items/beans.jpg', category: 'Vegetables & fruits' },
+  { id: 'coriander', name: 'Coriander leaves', unit: '1 bunch', price: 10, photo: '/assets/items/coriander.jpg', category: 'Vegetables & fruits' },
+  { id: 'banana', name: 'Banana', unit: '1 dozen', price: 60, photo: '/assets/items/banana.jpg', category: 'Vegetables & fruits' },
+  { id: 'milk', name: 'Milk', unit: '500 ml', price: 28, photo: '/assets/items/milk.jpg', category: 'Dairy & eggs' },
+  { id: 'curd', name: 'Curd', unit: '500 g', price: 40, photo: '/assets/items/curd.jpg', category: 'Dairy & eggs' },
+  { id: 'eggs', name: 'Eggs', unit: '6 pieces', price: 42, photo: '/assets/items/eggs.jpg', category: 'Dairy & eggs' },
+  { id: 'rice', name: 'Ponni rice', unit: '1 kg', price: 65, photo: '/assets/items/rice.jpg', category: 'Rice, dal & oil' },
+  { id: 'dal', name: 'Toor dal', unit: '1 kg', price: 160, photo: '/assets/items/dal.jpg', category: 'Rice, dal & oil' },
+  { id: 'atta', name: 'Wheat atta', unit: '1 kg', price: 55, photo: '/assets/items/atta.jpg', category: 'Rice, dal & oil' },
+  { id: 'oil', name: 'Groundnut oil', unit: '1 litre', price: 180, photo: '/assets/items/oil.jpg', category: 'Rice, dal & oil' },
+  { id: 'sugar', name: 'Sugar', unit: '1 kg', price: 45, photo: '/assets/items/sugar.jpg', category: 'Rice, dal & oil' },
 ]
 
 export const SERVICES = [
@@ -44,10 +44,10 @@ export const REPAIR_TYPES = [
 
 // Demo fares, rough Chennai estimates (Sibhi approved demo prices 1 Dec 2026).
 export const VEHICLES = [
-  { key: 'Auto', photo: '/assets/rides/auto.jpg', from: 50, eta: 'About 4 mins away', seats: 3, note: 'Cheapest for short trips' },
-  { key: 'Mini', photo: '/assets/rides/mini.jpg', from: 120, eta: 'About 6 mins away', seats: 4, note: 'Small AC car' },
-  { key: 'Sedan', photo: '/assets/rides/sedan.jpg', from: 150, eta: 'About 7 mins away', seats: 4, note: 'Roomy AC car, big boot' },
-  { key: 'SUV', photo: '/assets/rides/suv.jpg', from: 220, eta: 'About 10 mins away', seats: 6, note: 'For family trips and luggage' },
+  { key: 'Auto', photo: '/assets/vehicles/auto.jpg', from: 50, eta: 'About 4 mins away', seats: 3, note: 'Cheapest for short trips' },
+  { key: 'Mini', photo: '/assets/vehicles/mini.jpg', from: 120, eta: 'About 6 mins away', seats: 4, note: 'Small AC car' },
+  { key: 'Sedan', photo: '/assets/vehicles/sedan.jpg', from: 150, eta: 'About 7 mins away', seats: 4, note: 'Roomy AC car, big boot' },
+  { key: 'SUV', photo: '/assets/vehicles/suv.jpg', from: 220, eta: 'About 10 mins away', seats: 6, note: 'For family trips and luggage' },
 ]
 
 export const COMING_SOON = [
