@@ -36,7 +36,7 @@ export default function Ride() {
             aria-label="Schedule for later"
             aria-pressed={when.later}
             onClick={toggleLater}
-            className={`grid size-14 shrink-0 place-items-center rounded-xl border-2 ${when.later ? 'border-brand bg-brand text-white' : 'border-zinc-300'}`}
+            className={`grid size-14 shrink-0 place-items-center rounded-xl border-2 ${when.later ? 'border-primary bg-primary text-white' : 'border-line'}`}
           >
             <Icon d="calendar" />
           </button>
@@ -44,16 +44,16 @@ export default function Ride() {
       }
     >
       <div className="flex gap-3">
-        <span className="mt-1.5 size-3 shrink-0 rounded-full bg-brand" />
+        <span className="mt-1.5 size-3 shrink-0 rounded-full bg-primary" />
         <div className="min-w-0">
-          <p className="text-sm text-zinc-500">Pickup{selected ? ` · ${selected.name}` : ''}</p>
+          <p className="text-sm text-muted">Pickup{selected ? ` · ${selected.name}` : ''}</p>
           <p className="truncate font-semibold">{selected ? `${selected.address.label} · ${selected.address.text}` : 'Add your address on the next screen'}</p>
         </div>
       </div>
 
       <div className="relative mt-4">
         <input className={`${input} h-14 pr-28! text-lg!`} placeholder="Where to?" aria-label="Where to?" value={drop} onChange={(e) => setDrop(e.target.value)} />
-        <button onClick={toggleLater} className="absolute top-1/2 right-2 flex h-10 -translate-y-1/2 items-center gap-1 rounded-full bg-zinc-100 px-3 text-sm font-semibold">
+        <button onClick={toggleLater} className="absolute top-1/2 right-2 flex h-10 -translate-y-1/2 items-center gap-1 rounded-full bg-tile px-3 text-sm font-semibold">
           {when.later ? 'Later' : 'Now'} <Icon d="down" className="size-4" />
         </button>
       </div>
@@ -65,7 +65,7 @@ export default function Ride() {
             <button
               key={p.address.id}
               onClick={() => setDrop(`${p.address.label}, ${p.address.text}`)}
-              className="flex h-12 shrink-0 items-center gap-2 rounded-full border-2 border-zinc-200 px-4 font-medium"
+              className="flex h-12 shrink-0 items-center gap-2 rounded-full border-2 border-line px-4 font-medium"
             >
               <Icon d="pin" className="size-4" /> {p.address.label}
             </button>
@@ -81,24 +81,24 @@ export default function Ride() {
             role="radio"
             aria-checked={vehicle.key === v.key}
             onClick={() => setVehicle(v)}
-            className={`flex w-full items-center gap-3 rounded-2xl p-2.5 text-left ${vehicle.key === v.key ? 'border-brand bg-brand-light/30 ring-2 ring-brand' : 'border-zinc-200'} border-2`}
+            className={`flex w-full items-center gap-3 rounded-2xl p-2.5 text-left ${vehicle.key === v.key ? 'border-primary bg-primary-tint ring-2 ring-primary' : 'border-line'} border-2`}
           >
             <Photo src={v.photo} className="h-20 w-28 rounded-xl" sizes="112px" />
             <span className="min-w-0 flex-1">
               <span className="block text-xl font-bold">
-                {v.key} <span className="text-sm font-normal text-zinc-500">· {v.seats} seats</span>
+                {v.key} <span className="text-sm font-normal text-muted">· {v.seats} seats</span>
               </span>
-              <span className="block truncate text-sm text-zinc-600">{v.note}</span>
-              <span className="block text-sm text-zinc-500">{v.eta}</span>
+              <span className="block truncate text-sm text-muted">{v.note}</span>
+              <span className="block text-sm text-muted">{v.eta}</span>
             </span>
             <span className="text-right">
-              <span className="block text-xs text-zinc-500">from</span>
+              <span className="block text-xs text-muted">from</span>
               <span className="block text-lg font-bold">{money(v.from)}</span>
             </span>
           </button>
         ))}
       </div>
-      <p className="mt-4 flex items-center gap-2 text-zinc-600">
+      <p className="mt-4 flex items-center gap-2 text-muted">
         <Icon d="wallet" className="size-5" /> Pay the driver by cash or UPI
       </p>
     </Screen>

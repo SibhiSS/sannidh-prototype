@@ -30,16 +30,18 @@ export const GROCERY_ITEMS: GroceryItem[] = [
   { id: 'sugar', name: 'Sugar', unit: '1 kg', price: 45, photo: '/assets/items/sugar.jpg', category: 'Rice, dal & oil' },
 ]
 
+// image: cut-out photo on a transparent background, shown on the neutral tile colour.
 export const SERVICES = [
-  { key: 'repairs', name: 'Home repairs', icon: '/assets/3d/repairs.png', href: null, badge: '60 mins', bg: 'bg-sky-100' },
-  { key: 'groceries', name: 'Groceries & vegetables', icon: '/assets/3d/groceries.png', href: '/groceries', badge: 'By 8 AM', bg: 'bg-lime-100' },
-  { key: 'ride', name: 'Book a ride', icon: '/assets/3d/ride.png', href: '/ride', badge: '5 mins', bg: 'bg-amber-100' },
+  { key: 'repairs', name: 'Home repairs', image: '/images/services/repairs.webp', href: null, eta: '60 mins' },
+  { key: 'groceries', name: 'Groceries & vegetables', image: '/images/services/groceries.webp', href: '/groceries', eta: 'By 8 AM' },
+  { key: 'ride', name: 'Book a ride', image: '/images/services/ride.webp', href: '/ride', eta: '5 mins' },
 ] as const
+export const serviceImage = (key: string) => SERVICES.find((s) => s.key === key)?.image ?? SERVICES[0].image
 
 export const REPAIR_TYPES = [
-  { key: 'plumbing', name: 'Plumbing', icon: '/assets/3d/plumbing.png', visit: 199, issues: ['Tap leaking', 'Drain blocked', 'Toilet flush', 'Water motor / tank'] },
-  { key: 'electrical', name: 'Electrical', icon: '/assets/3d/electrical.png', visit: 199, issues: ['Fan not working', 'Switch / socket', 'Light fitting', 'Power trip / MCB'] },
-  { key: 'carpentry', name: 'Carpentry', icon: '/assets/3d/carpentry.png', visit: 249, issues: ['Door / lock', 'Cupboard hinge', 'Furniture repair', 'Curtain rod'] },
+  { key: 'plumbing', name: 'Plumbing', icon: 'pipe', visit: 199, issues: ['Tap leaking', 'Drain blocked', 'Toilet flush', 'Water motor / tank'] },
+  { key: 'electrical', name: 'Electrical', icon: 'lightning', visit: 199, issues: ['Fan not working', 'Switch / socket', 'Light fitting', 'Power trip / MCB'] },
+  { key: 'carpentry', name: 'Carpentry', icon: 'hammer', visit: 249, issues: ['Door / lock', 'Cupboard hinge', 'Furniture repair', 'Curtain rod'] },
 ]
 
 // Demo fares, rough Chennai estimates (Sibhi approved demo prices 1 Dec 2026).
@@ -50,16 +52,7 @@ export const VEHICLES = [
   { key: 'SUV', photo: '/assets/vehicles/suv.jpg', from: 220, eta: 'About 10 mins away', seats: 6, note: 'For family trips and luggage' },
 ]
 
-export const COMING_SOON = [
-  { name: 'Medicine delivery', icon: '/assets/3d/medicine.png' },
-  { name: 'Doctor visit', icon: '/assets/3d/doctor.png' },
-  { name: 'Lab tests at home', icon: '/assets/3d/lab.png' },
-  { name: 'House cleaning', icon: '/assets/3d/cleaning.png' },
-  { name: 'Laundry', icon: '/assets/3d/laundry.png' },
-  { name: 'Elder care', icon: '/assets/3d/eldercare.png' },
-  { name: 'Pest control', icon: '/assets/3d/pest.png' },
-  { name: 'AC service', icon: '/assets/3d/ac.png' },
-]
+export const COMING_SOON = ['medicine delivery', 'doctor visits', 'lab tests']
 
 export const serviceName = (key: string) => SERVICES.find((s) => s.key === key)?.name ?? key
 export const money = (n: number) => `₹${n.toLocaleString('en-IN')}`

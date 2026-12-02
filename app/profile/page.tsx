@@ -28,13 +28,13 @@ export default function Profile() {
 
         <section>
           <h2 className="mb-3 text-lg font-semibold">Addresses</h2>
-          {addresses.length === 0 && <p className="mb-3 rounded-2xl bg-zinc-50 p-4 text-center text-zinc-600">No addresses yet.</p>}
+          {addresses.length === 0 && <p className="mb-3 rounded-2xl bg-tile p-4 text-center text-muted">No addresses yet.</p>}
           <ul className="space-y-2">
             {addresses.map((a) => (
-              <li key={a.id} className="flex items-start gap-3 rounded-2xl border-2 border-zinc-100 p-4">
+              <li key={a.id} className="flex items-start gap-3 rounded-2xl border-2 border-line p-4">
                 <span className="min-w-0 flex-1">
                   <span className="block font-semibold">{a.label}</span>
-                  <span className="block text-zinc-600">{a.text}</span>
+                  <span className="block text-muted">{a.text}</span>
                 </span>
                 <button onClick={() => remove(a.id)} className="h-12 rounded-xl px-3 font-semibold text-red-700" aria-label={`Remove ${a.label}`}>
                   Remove
@@ -44,7 +44,7 @@ export default function Profile() {
           </ul>
         </section>
 
-        <section className="rounded-2xl border-2 border-zinc-100 p-5">
+        <section className="rounded-2xl border-2 border-line p-5">
           <h2 className="mb-3 text-lg font-semibold">Add an address</h2>
           <input className={input} aria-label="Address name" placeholder="Name, like Home" value={label} onChange={(e) => setLabel(e.target.value)} />
           <textarea className={`${input} mt-3`} rows={3} aria-label="Full address" placeholder="Full address" value={text} onChange={(e) => setText(e.target.value)} />
@@ -54,7 +54,7 @@ export default function Profile() {
         </section>
         <button
           onClick={() => confirm('Reset all demo data on this phone?') && resetDemo()}
-          className="flex h-12 w-full items-center justify-center rounded-xl text-zinc-600 underline"
+          className="flex h-12 w-full items-center justify-center rounded-xl text-muted underline"
         >
           Reset demo data
         </button>

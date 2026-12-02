@@ -1,26 +1,33 @@
-import type { Metadata } from "next";
-import { Hind_Madurai } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/lib/store";
 import { Shell } from "@/components/ui";
 import { APP_NAME } from "@/lib/config";
 
-// Indian-designed typeface with Tamil coverage, ready for Tamil labels later.
-const bodyFont = Hind_Madurai({
-  variable: "--font-body",
-  subsets: ["latin", "tamil"],
-  weight: ["400", "500", "600", "700"],
+const jakarta = Plus_Jakarta_Sans({
+  variable: "--font-jakarta",
+  subsets: ["latin"],
+  weight: ["400", "600", "700", "800"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   title: APP_NAME,
-  description: "Home services for you and your family",
+  description: "Home repairs, groceries and rides for you and your family",
+};
+
+// initialScale 1 and no maximum-scale, so pinch-zoom still works. viewportFit lets the bottom nav use the safe area.
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${bodyFont.variable} antialiased`}>
-      <body className="bg-zinc-100 font-sans">
+    <html lang="en" className={jakarta.variable}>
+      <body className="bg-tile font-sans">
         <StoreProvider>
           <Shell>{children}</Shell>
         </StoreProvider>

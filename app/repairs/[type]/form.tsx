@@ -31,8 +31,8 @@ export default function RepairForm({ typeKey }: { typeKey: string }) {
         </button>
       }
     >
-      <div className="flex gap-3 rounded-2xl bg-brand-light/50 p-4">
-        <Icon d="shield" className="size-6 shrink-0 text-brand" />
+      <div className="flex gap-3 rounded-2xl bg-primary-tint p-4">
+        <Icon d="shield" className="size-6 shrink-0 text-primary" />
         <p className="text-sm">
           <span className="font-semibold">Visit charge {money(t.visit)}.</span> The worker tells you the repair cost before starting. You pay only after the work is done.
         </p>
@@ -45,7 +45,7 @@ export default function RepairForm({ typeKey }: { typeKey: string }) {
             key={x}
             aria-pressed={issue === x}
             onClick={() => setIssue(issue === x ? '' : x)}
-            className={`min-h-14 rounded-xl border-2 px-3 py-2 text-left font-medium ${issue === x ? 'border-brand bg-brand-light/40' : 'border-zinc-200'}`}
+            className={`min-h-14 rounded-xl border-2 px-3 py-2 text-left font-medium ${issue === x ? 'border-primary bg-primary-tint' : 'border-line'}`}
           >
             {x}
           </button>
@@ -53,7 +53,7 @@ export default function RepairForm({ typeKey }: { typeKey: string }) {
       </div>
       <label className="mt-4 block">
         <span className="mb-2 block font-medium">
-          Anything else? <span className="font-normal text-zinc-500">(optional)</span>
+          Anything else? <span className="font-normal text-muted">(optional)</span>
         </span>
         <textarea rows={2} className={input} value={problem} onChange={(e) => setProblem(e.target.value)} />
       </label>

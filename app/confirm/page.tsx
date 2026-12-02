@@ -12,7 +12,7 @@ export default function Confirm() {
   if (!draft)
     return (
       <Screen title="Confirm request">
-        <p className="text-zinc-600">Nothing to confirm yet.</p>
+        <p className="text-muted">Nothing to confirm yet.</p>
         <Link href="/" className={`${btn} mt-4`}>Go home</Link>
       </Screen>
     )
@@ -41,35 +41,35 @@ export default function Confirm() {
         </>
       }
     >
-      <p className="text-zinc-500">{serviceName(draft.service)}</p>
+      <p className="text-muted">{serviceName(draft.service)}</p>
       <h2 className="text-2xl font-bold">{draft.title}</h2>
 
-      <dl className="mt-4 divide-y divide-zinc-100 rounded-2xl border-2 border-zinc-100">
+      <dl className="mt-4 divide-y divide-line rounded-2xl border-2 border-line">
         {Object.entries(draft.details).map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4 p-4">
-            <dt className="text-zinc-600">{k}</dt>
+            <dt className="text-muted">{k}</dt>
             <dd className="text-right font-semibold">{v}</dd>
           </div>
         ))}
       </dl>
 
       {bill.length > 0 && (
-        <section className="mt-6 rounded-2xl border-2 border-zinc-100 p-4">
+        <section className="mt-6 rounded-2xl border-2 border-line p-4">
           <h3 className="mb-2 text-lg font-bold">Bill details</h3>
           {bill.map((c) => (
             <div key={c.label} className="flex justify-between py-1">
-              <span className="text-zinc-700">{c.label}</span>
+              <span className="text-muted">{c.label}</span>
               <span>{money(c.amount)}</span>
             </div>
           ))}
-          <div className="mt-2 flex justify-between border-t border-zinc-200 pt-3 text-lg font-bold">
+          <div className="mt-2 flex justify-between border-t border-line pt-3 text-lg font-bold">
             <span>To pay</span>
             <span>{money(total)}</span>
           </div>
         </section>
       )}
 
-      <p className="mt-4 flex items-center gap-2 rounded-xl bg-zinc-50 p-4 text-zinc-700">
+      <p className="mt-4 flex items-center gap-2 rounded-xl bg-tile p-4 text-muted">
         <Icon d="wallet" className="size-5 shrink-0" /> Pay after the service, by cash or UPI
       </p>
     </Screen>

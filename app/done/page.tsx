@@ -21,18 +21,18 @@ export default function Done() {
   return (
     <main className="flex min-h-dvh flex-col px-4 py-10">
       <div className="flex-1">
-        <span className="grid size-20 place-items-center rounded-full bg-emerald-600 text-white">
+        <span className="grid size-20 place-items-center rounded-full bg-primary text-white">
           <Icon d="check" className="size-10" />
         </span>
         <h1 className="mt-6 text-3xl font-bold">Request saved</h1>
-        <p className="mt-2 text-lg text-zinc-600">
+        <p className="mt-2 text-lg text-muted">
           {o.title} for {o.forName || 'you'} at {o.address.label}.
         </p>
       </div>
       {wa ? (
-        <a href={wa} className={`${btn} bg-emerald-700!`}>Send on WhatsApp</a>
+        <a href={wa} className={btn}>Send on WhatsApp</a>
       ) : (
-        <p className="rounded-xl bg-zinc-50 p-4 text-center text-zinc-600">WhatsApp number not set yet.</p>
+        <p className="rounded-xl bg-tile p-4 text-center text-muted">WhatsApp number not set yet.</p>
       )}
       <Link href="/orders" className={`${btn2} mt-3`}>See my orders</Link>
       <Link href="/" className="mt-3 flex h-12 items-center justify-center font-semibold underline">Back to home</Link>
