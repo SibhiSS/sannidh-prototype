@@ -1,10 +1,12 @@
 'use client'
 import { useState } from 'react'
 import { newId, useStore } from '@/lib/store'
-import { TabHeader, btn, input } from '@/components/ui'
+import { useInstall } from '@/components/pwa'
+import { Icon, TabHeader, btn, btn2, input } from '@/components/ui'
 
 export default function Profile() {
   const { name, addresses, selectedId, update, resetDemo } = useStore()
+  const { state, install } = useInstall()
   const [label, setLabel] = useState('')
   const [text, setText] = useState('')
 
@@ -52,6 +54,21 @@ export default function Profile() {
             Save address
           </button>
         </section>
+        {state !== 'installed' && state !== 'none' && (
+          <section className="rounded-card border-hair border-line p-4">
+            <h2 className="text-card">Add Sannidh to your home screen</h2>
+            {state === 'prompt' ? (
+              <>
+                <p className="mt-1 mb-3 text-meta text-muted">Opens full screen like an app, and still opens with no signal.</p>
+                <button onClick={install} className={btn2}>
+                  <Icon d="home" className="mr-2 size-5" /> Install app
+                </button>
+              </>
+            ) : (
+              <p className="mt-1 text-meta text-muted">Tap the Share button in Safari, then &ldquo;Add to Home Screen&rdquo;.</p>
+            )}
+          </section>
+        )}
         <button
           onClick={() => confirm('Reset all demo data on this phone?') && resetDemo()}
           className="flex h-12 w-full items-center justify-center rounded-xl text-muted underline"

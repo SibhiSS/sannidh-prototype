@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/lib/store";
 import { Shell } from "@/components/ui";
+import { PwaRegister } from "@/components/pwa";
 import { APP_NAME } from "@/lib/config";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -15,6 +16,7 @@ const jakarta = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: APP_NAME,
   description: "Home repairs, groceries and rides for you and your family",
+  appleWebApp: { capable: true, title: APP_NAME, statusBarStyle: "black-translucent" },
 };
 
 // initialScale 1 and no maximum-scale, so pinch-zoom still works. viewportFit lets the bottom nav use the safe area.
@@ -22,12 +24,14 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
+  themeColor: "#115e59",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={jakarta.variable}>
       <body className="bg-tile font-sans">
+        <PwaRegister />
         <StoreProvider>
           <Shell>{children}</Shell>
         </StoreProvider>

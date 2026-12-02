@@ -159,7 +159,7 @@ export default function Home() {
 
         {targets.length > 1 && (
           <Section title="Order for family" className="simple:hidden">
-            <div className="no-scrollbar flex gap-4 overflow-x-auto px-4 pb-1">
+            <div className="no-scrollbar flex gap-4 overflow-x-auto px-4 py-1">
               {targets.map((t) => {
                 const on = t.address.id === selected?.address.id
                 return (
