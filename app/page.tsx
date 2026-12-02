@@ -3,7 +3,7 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { APP_NAME, BOOKABLE, CALL_NUMBER, COMING_SOON, GROCERY_ITEMS, REPAIR_TYPES, SERVICES, money, serviceImage, serviceName } from '@/lib/config'
+import { APP_NAME, BOOKABLE, CALL_NUMBER, COMING_SOON, GROCERY_ITEMS, REPAIR_TYPES, SERVICES, money, serviceImage, serviceName, startingPrice } from '@/lib/config'
 import { useStore, type Order } from '@/lib/store'
 import { Avatar, Icon, OrderingFor, Sheet, SimpleToggle, Tile, addBtn, type IconName } from '@/components/ui'
 
@@ -22,7 +22,8 @@ const SHORTCUTS = [
   ...REPAIR_TYPES.map((t) => ({ label: t.name, sub: `Home repairs · ₹${t.visit} visit`, href: `/repairs/${t.key}`, words: `${t.name} ${t.key} repair ${t.issues.join(' ')} plumber electrician carpenter` })),
   { label: 'Groceries & vegetables', sub: 'Delivered by 8 AM', href: '/groceries', words: `groceries vegetables grocery ${GROCERY_ITEMS.map((i) => i.name).join(' ')}` },
   { label: 'Book a ride', sub: 'Auto, Mini, Sedan, SUV', href: '/ride', words: 'ride auto cab taxi car sedan suv mini' },
-  ...BOOKABLE.map((b) => ({ label: b.name, sub: `${b.charge.label} ${money(b.charge.amount)}`, href: `/book/${b.key}`, words: `${b.name} ${b.issues.join(' ')} ${EXTRA_WORDS[b.key] ?? ''}` })),
+  ...BOOKABLE.map((b) => ({ label: b.name, sub: `From ${money(startingPrice(b))}`, href: `/book/${b.key}`, words: `${b.name} ${b.options.map((o) => o.name + ' ' + o.packs.map((p) => p.name).join(' ')).join(' ')} ${EXTRA_WORDS[b.key] ?? ''}` })),
+  ...COMING_SOON.flatMap((g) => g.items.map((i) => ({ label: i.name, sub: 'Coming soon', href: '', words: i.name }))),
 ]
 
 function SearchBar() {
@@ -66,11 +67,18 @@ function SearchBar() {
             <li className="px-4 py-3 text-meta text-muted">No match. Try plumber, milk or auto.</li>
           ) : (
             results.map((r) => (
-              <li key={r.href}>
-                <Link href={r.href} className="flex min-h-12 flex-col justify-center border-b-hair border-line px-4 py-2 last:border-b-0">
-                  <span className="text-card">{r.label}</span>
-                  <span className="text-meta text-muted">{r.sub}</span>
-                </Link>
+              <li key={r.label}>
+                {r.href ? (
+                  <Link href={r.href} className="flex min-h-12 flex-col justify-center border-b-hair border-line px-4 py-2 last:border-b-0">
+                    <span className="text-card">{r.label}</span>
+                    <span className="text-meta text-muted">{r.sub}</span>
+                  </Link>
+                ) : (
+                  <div className="flex min-h-12 flex-col justify-center border-b-hair border-line px-4 py-2 last:border-b-0">
+                    <span className="text-card text-muted">{r.label}</span>
+                    <span className="text-meta text-muted">{r.sub}</span>
+                  </div>
+                )}
               </li>
             ))
           )}
@@ -130,12 +138,23 @@ function Section({ title, children, className = '' }: { title: string; children:
   )
 }
 
-// Second line of a Book again card. Groceries show an item count, visit-style services show
-// the request ("Not cooling"), so the card does not repeat the service name twice.
-const cardTitle = (o: Order) =>
-  o.service === 'groceries' ? `${Object.keys(o.details).filter((k) => k !== 'Delivery').length} items` : (o.details.Request ?? o.title)
+// Second line of a Book again card. Groceries show an item count; package services show the first
+// package ("Kitchen deep clean +1 more"); repairs show the problem. It never repeats the service name.
+const cardTitle = (o: Order) => {
+  if (o.service === 'groceries') return `${Object.keys(o.details).filter((k) => k !== 'Delivery').length} items`
+  if (o.service !== 'repairs' && o.details.Request) return o.details.Request
+  if (BOOKABLE.some((b) => b.key === o.service) && o.bill?.length) {
+    const first = o.bill[0].label.replace(/ × \d+$/, '')
+    return o.bill.length > 1 ? `${first} +${o.bill.length - 1} more` : first
+  }
+  return o.title
+}
 
-const REPAIR_ICON: Record<string, IconName> = { pipe: 'pipe', lightning: 'lightning', hammer: 'hammer' }
+const SOON_ICON: Record<string, IconName> = {
+  scissors: 'scissors', massage: 'massage', walk: 'walk', cooking: 'cooking', paw: 'paw', plant: 'plant', car: 'car', file: 'file', printer: 'printer',
+  music: 'music', fire: 'fire', book: 'book', flower: 'flower', confetti: 'confetti', heartbeat: 'heartbeat', steth: 'steth', drop: 'drop', pill: 'pill',
+}
+
 
 export default function Home() {
   const { targets, selected, update, orders } = useStore()
@@ -240,13 +259,31 @@ export default function Home() {
           </Section>
         )}
 
-        <p className="mt-6 px-4 text-[12px] text-muted">Coming soon: {COMING_SOON.join(', ')}</p>
+        <section className="mt-8 px-4 simple:hidden">
+          <h2 className="text-section">Coming soon</h2>
+          <p className="mt-1 mb-4 text-meta text-muted">More services are on the way. These cannot be booked yet.</p>
+          <div className="space-y-4">
+            {COMING_SOON.map((g) => (
+              <div key={g.group}>
+                <h3 className="mb-2 text-meta font-bold tracking-wide text-muted uppercase">{g.group}</h3>
+                <ul className="flex flex-wrap gap-2">
+                  {g.items.map((i) => (
+                    <li key={i.name} className="flex min-h-9 items-center gap-1.5 rounded-full bg-tile px-3 py-1.5 text-label font-semibold text-ink">
+                      <Icon d={SOON_ICON[i.icon]} className="size-4 shrink-0 text-muted" />
+                      {i.name}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </section>
       </main>
 
       <Sheet open={repairs} onClose={() => setRepairs(false)} title="Home repairs">
         <div className="grid grid-cols-3 gap-3 simple:grid-cols-2">
           {REPAIR_TYPES.map((t) => (
-            <Tile key={t.key} icon={REPAIR_ICON[t.icon]} label={t.name} chip={`₹${t.visit} visit`} href={`/repairs/${t.key}`} />
+            <Tile key={t.key} cover image={t.image} label={t.name} chip={`₹${t.visit} visit`} href={`/repairs/${t.key}`} />
           ))}
         </div>
       </Sheet>

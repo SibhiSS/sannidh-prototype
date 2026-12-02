@@ -43,19 +43,97 @@ export const SERVICES = [
 ] as const
 export const serviceImage = (key: string) => SERVICES.find((s) => s.key === key)?.image ?? SERVICES[0].image
 
-// Booking details for the visit-style services (same flow as home repairs). Charges are demo estimates.
-export type BookableService = { key: string; name: string; charge: { label: string; amount: number }; intro: string; question: string; issues: string[] }
+// Services you pick packages for (cleaning, laundry, AC, pest control). All prices are demo estimates.
+export type Pack = { id: string; name: string; price: number; time: string; includes: string[] }
+export type Option = { key: string; name: string; image: string; packs: Pack[] }
+export type BookableService = { key: string; name: string; intro: string; options: Option[] }
+const IMG = '/images/options/'
 export const BOOKABLE: BookableService[] = [
-  { key: 'cleaning', name: 'House cleaning', charge: { label: 'Starting price', amount: 599 }, intro: 'Starting price shown. The team confirms the final price on a call before they arrive.', question: 'What needs cleaning?', issues: ['Kitchen', 'Bathrooms', 'Whole home', 'Sofa and carpet'] },
-  { key: 'laundry', name: 'Laundry', charge: { label: 'Pickup charge', amount: 49 }, intro: 'We pick up from the address and bring it back within 24 hours. Washing is charged by weight.', question: 'What do you need?', issues: ['Wash and fold', 'Wash and iron', 'Ironing only', 'Blankets and bedsheets'] },
-  { key: 'ac', name: 'AC service', charge: { label: 'Visit charge', amount: 299 }, intro: 'The technician tells you the repair cost before starting. You pay only after the work is done.', question: 'What is the problem?', issues: ['Regular servicing', 'Not cooling', 'Water leaking', 'Gas refill', 'New installation'] },
-  { key: 'pest', name: 'Pest control', charge: { label: 'Inspection charge', amount: 299 }, intro: 'The technician inspects first and quotes the treatment before starting.', question: 'Which pest?', issues: ['Cockroaches', 'Mosquitoes', 'Ants', 'Termites', 'Rats'] },
+  {
+    key: 'cleaning', name: 'House cleaning', intro: 'Pick what to clean. The team confirms the final price on a call before they arrive.',
+    options: [
+      { key: 'kitchen', name: 'Kitchen', image: IMG + 'cleaning-kitchen.webp', packs: [
+        { id: 'k-basic', name: 'Kitchen clean', price: 499, time: '1.5 hrs', includes: ['Counters, sink and stove top wiped', 'Floor mopped', 'Outside of cabinets cleaned'] },
+        { id: 'k-deep', name: 'Kitchen deep clean', price: 899, time: '3 hrs', includes: ['Chimney, hob and wall tiles degreased', 'Cabinets cleaned inside and out', 'Sink and counters scrubbed'] },
+      ] },
+      { key: 'bathroom', name: 'Bathroom', image: IMG + 'cleaning-bathroom.webp', packs: [
+        { id: 'b-one', name: 'Bathroom deep clean', price: 499, time: '1 hr', includes: ['Tiles and floor scrubbed', 'Toilet, basin and taps cleaned', 'Mirror and fittings wiped'] },
+        { id: 'b-two', name: 'Two bathrooms', price: 899, time: '2 hrs', includes: ['Same as one bathroom, done twice', 'Cheaper than booking two separately'] },
+      ] },
+      { key: 'home', name: 'Whole home', image: IMG + 'cleaning-home.webp', packs: [
+        { id: 'h-1', name: '1 BHK deep clean', price: 2499, time: '5 hrs', includes: ['All rooms swept and mopped', 'Kitchen and bathroom cleaned', 'Windows and fans dusted'] },
+        { id: 'h-2', name: '2 BHK deep clean', price: 3499, time: '6 hrs', includes: ['All rooms swept and mopped', 'Kitchen and bathrooms cleaned', 'Windows and fans dusted'] },
+        { id: 'h-3', name: '3 BHK deep clean', price: 4499, time: '8 hrs', includes: ['All rooms swept and mopped', 'Kitchen and bathrooms cleaned', 'Windows and fans dusted'] },
+      ] },
+      { key: 'sofa', name: 'Sofa and carpet', image: IMG + 'cleaning-sofa.webp', packs: [
+        { id: 's-3', name: 'Sofa shampoo, 3 seats', price: 599, time: '1 hr', includes: ['Vacuumed and shampooed', 'Stains treated'] },
+        { id: 's-5', name: 'Sofa shampoo, 5 seats', price: 899, time: '1.5 hrs', includes: ['Vacuumed and shampooed', 'Stains treated'] },
+        { id: 's-c', name: 'Carpet cleaning', price: 399, time: '45 mins', includes: ['Vacuumed and shampooed', 'Price is per carpet'] },
+      ] },
+    ],
+  },
+  {
+    key: 'laundry', name: 'Laundry', intro: 'We pick up from the address and bring it back within 24 hours. Weights are checked at pickup.',
+    options: [
+      { key: 'fold', name: 'Wash and fold', image: IMG + 'laundry-fold.webp', packs: [
+        { id: 'f-5', name: 'Wash and fold, up to 5 kg', price: 350, time: 'Back in 24 hrs', includes: ['Washed and dried', 'Folded and packed'] },
+        { id: 'f-10', name: 'Wash and fold, up to 10 kg', price: 650, time: 'Back in 24 hrs', includes: ['Washed and dried', 'Folded and packed'] },
+      ] },
+      { key: 'washiron', name: 'Wash and iron', image: IMG + 'laundry-washiron.webp', packs: [
+        { id: 'w-5', name: 'Wash and iron, up to 5 kg', price: 450, time: 'Back in 24 hrs', includes: ['Washed and dried', 'Ironed and packed'] },
+        { id: 'w-10', name: 'Wash and iron, up to 10 kg', price: 850, time: 'Back in 24 hrs', includes: ['Washed and dried', 'Ironed and packed'] },
+      ] },
+      { key: 'iron', name: 'Ironing only', image: IMG + 'laundry-iron.webp', packs: [
+        { id: 'i-10', name: 'Ironing, 10 clothes', price: 100, time: 'Back in 12 hrs', includes: ['Ironed and folded'] },
+        { id: 'i-25', name: 'Ironing, 25 clothes', price: 225, time: 'Back in 12 hrs', includes: ['Ironed and folded'] },
+      ] },
+      { key: 'blankets', name: 'Blankets and bedsheets', image: IMG + 'laundry-blankets.webp', packs: [
+        { id: 'bl-s', name: 'Bedsheet set', price: 120, time: 'Back in 24 hrs', includes: ['Sheet and pillow covers washed and ironed'] },
+        { id: 'bl-b', name: 'Blanket or comforter', price: 250, time: 'Back in 48 hrs', includes: ['Washed and dried', 'Price is per blanket'] },
+      ] },
+    ],
+  },
+  {
+    key: 'ac', name: 'AC service', intro: 'For split ACs. The technician tells you the repair cost before starting, and you pay after the work is done.',
+    options: [
+      { key: 'service', name: 'Servicing', image: IMG + 'ac-service.webp', packs: [
+        { id: 'a-reg', name: 'Regular service', price: 499, time: '45 mins', includes: ['Filters and coils cleaned', 'Cooling and drain checked'] },
+        { id: 'a-deep', name: 'Deep service with jet wash', price: 799, time: '1 hr', includes: ['Indoor unit washed with a jet', 'Outdoor unit cleaned', 'Cooling and drain checked'] },
+      ] },
+      { key: 'repair', name: 'Repair', image: IMG + 'ac-repair.webp', packs: [
+        { id: 'r-cool', name: 'Not cooling check-up', price: 299, time: '45 mins', includes: ['Visit charge. Repair cost is quoted before any work starts'] },
+        { id: 'r-leak', name: 'Water leakage repair', price: 399, time: '1 hr', includes: ['Drain pipe cleared and checked'] },
+        { id: 'r-gas', name: 'Gas refill and leak check', price: 1799, time: '1.5 hrs', includes: ['Gas topped up', 'Leaks checked'] },
+      ] },
+      { key: 'install', name: 'Install or remove', image: IMG + 'ac-install.webp', packs: [
+        { id: 'n-in', name: 'Split AC installation', price: 1499, time: '2 hrs', includes: ['Indoor and outdoor unit fitted', 'Pipes and wiring not included'] },
+        { id: 'n-out', name: 'Split AC removal', price: 699, time: '1.5 hrs', includes: ['Gas safely collected', 'Units taken down'] },
+      ] },
+    ],
+  },
+  {
+    key: 'pest', name: 'Pest control', intro: 'The technician inspects first and tells you the treatment before starting.',
+    options: [
+      { key: 'cockroach', name: 'Cockroaches and ants', image: IMG + 'pest-cockroach.webp', packs: [
+        { id: 'c-1', name: 'Cockroach and ant gel treatment, 1 BHK', price: 899, time: '1 hr', includes: ['Kitchen and bathrooms treated', 'Gel applied in cracks and corners'] },
+        { id: 'c-2', name: 'Cockroach and ant gel treatment, 2 BHK', price: 1199, time: '1.5 hrs', includes: ['Kitchen and bathrooms treated', 'Gel applied in cracks and corners'] },
+      ] },
+      { key: 'mosquito', name: 'Mosquitoes', image: IMG + 'pest-mosquito.webp', packs: [
+        { id: 'm-home', name: 'Mosquito spray, home', price: 799, time: '1 hr', includes: ['All rooms and balcony sprayed', 'Keep windows closed for 1 hour after'] },
+        { id: 'm-out', name: 'Mosquito spray, garden or terrace', price: 499, time: '45 mins', includes: ['Outdoor area sprayed'] },
+      ] },
+      { key: 'general', name: 'Inspection', image: IMG + 'pest-general.webp', packs: [
+        { id: 'g-ins', name: 'Home inspection', price: 299, time: '45 mins', includes: ['Visit charge. Treatment for termites, rats or bed bugs is quoted after the inspection'] },
+      ] },
+    ],
+  },
 ]
+export const startingPrice = (s: BookableService) => Math.min(...s.options.flatMap((o) => o.packs.map((p) => p.price)))
 
 export const REPAIR_TYPES = [
-  { key: 'plumbing', name: 'Plumbing', icon: 'pipe', visit: 199, issues: ['Tap leaking', 'Drain blocked', 'Toilet flush', 'Water motor / tank'] },
-  { key: 'electrical', name: 'Electrical', icon: 'lightning', visit: 199, issues: ['Fan not working', 'Switch / socket', 'Light fitting', 'Power trip / MCB'] },
-  { key: 'carpentry', name: 'Carpentry', icon: 'hammer', visit: 249, issues: ['Door / lock', 'Cupboard hinge', 'Furniture repair', 'Curtain rod'] },
+  { key: 'plumbing', image: '/images/options/repair-plumbing.webp', name: 'Plumbing', icon: 'pipe', visit: 199, issues: ['Tap leaking', 'Drain blocked', 'Toilet flush', 'Water motor / tank'] },
+  { key: 'electrical', image: '/images/options/repair-electrical.webp', name: 'Electrical', icon: 'lightning', visit: 199, issues: ['Fan not working', 'Switch / socket', 'Light fitting', 'Power trip / MCB'] },
+  { key: 'carpentry', image: '/images/options/repair-carpentry.webp', name: 'Carpentry', icon: 'hammer', visit: 249, issues: ['Door / lock', 'Cupboard hinge', 'Furniture repair', 'Curtain rod'] },
 ]
 
 // Demo fares, rough Chennai estimates (Sibhi approved demo prices 1 Dec 2026).
@@ -66,8 +144,26 @@ export const VEHICLES = [
   { key: 'SUV', photo: '/assets/vehicles/suv.jpg', from: 220, eta: 'About 10 mins away', seats: 6, note: 'For family trips and luggage' },
 ]
 
-// Health services are handled by other faculty contacts (plan section 2), so they stay text-only.
-export const COMING_SOON = ['medicine delivery', 'doctor visits', 'lab tests', 'elder care']
+// Coming soon: Nithya's list of services to add (answers [OPEN-8]). Not bookable. Spelling tidied, wording kept.
+// Home cleaning, washing clothes and ironing are already live, so they are not repeated here.
+export type SoonItem = { name: string; icon: string }
+export const COMING_SOON: { group: string; items: SoonItem[] }[] = [
+  { group: 'Personal care', items: [
+    { name: 'Hair cut services', icon: 'scissors' }, { name: 'Massage', icon: 'massage' }, { name: 'Physiotherapy', icon: 'walk' },
+  ] },
+  { group: 'Home and errands', items: [
+    { name: 'Home cooking', icon: 'cooking' }, { name: 'Pet care', icon: 'paw' }, { name: 'Gardening support', icon: 'plant' },
+    { name: 'Auto mobile care', icon: 'car' }, { name: 'Document filling services', icon: 'file' }, { name: 'Printing services', icon: 'printer' },
+  ] },
+  { group: 'Faith and community', items: [
+    { name: 'Bhajans / Prayer meeting', icon: 'music' }, { name: 'Ritual services at home', icon: 'fire' }, { name: 'Sastrigal services', icon: 'book' },
+    { name: 'Flower selling during functions', icon: 'flower' }, { name: 'Recreation events organising', icon: 'confetti' },
+  ] },
+  { group: 'Health', items: [
+    { name: 'Vitals monitoring', icon: 'heartbeat' }, { name: 'Periodic health checkup services', icon: 'steth' },
+    { name: 'Blood test measuring', icon: 'drop' }, { name: 'Medicine delivery', icon: 'pill' },
+  ] },
+]
 
 export const serviceName = (key: string) => SERVICES.find((s) => s.key === key)?.name ?? key
 export const money = (n: number) => `₹${n.toLocaleString('en-IN')}`

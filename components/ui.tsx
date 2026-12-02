@@ -3,19 +3,40 @@ import Image from 'next/image'
 import Link from 'next/link'
 import {
   ArrowLeft,
+  BookOpenText,
   CalendarBlank,
+  Car,
   CaretDown,
   CaretRight,
   Check,
+  Clock,
+  Confetti,
+  CookingPot,
+  Drop,
+  FileText,
+  FireSimple,
+  Flower,
   Hammer,
+  HandHeart,
+  Heartbeat,
   House,
   Lightning,
   MagnifyingGlass,
   MapPin,
+  Minus,
+  MusicNotes,
+  PawPrint,
+  PersonSimpleWalk,
   Phone,
+  Pill,
   Pipe,
+  Plant,
+  Plus,
+  Printer,
   Receipt,
+  Scissors,
   ShieldCheck,
+  Stethoscope,
   SunHorizon,
   Tag,
   User,
@@ -59,6 +80,27 @@ const ICONS = {
   pipe: Pipe,
   lightning: Lightning,
   hammer: Hammer,
+  clock: Clock,
+  plus: Plus,
+  minus: Minus,
+  scissors: Scissors,
+  massage: HandHeart,
+  walk: PersonSimpleWalk,
+  cooking: CookingPot,
+  paw: PawPrint,
+  plant: Plant,
+  car: Car,
+  file: FileText,
+  printer: Printer,
+  music: MusicNotes,
+  fire: FireSimple,
+  book: BookOpenText,
+  flower: Flower,
+  confetti: Confetti,
+  heartbeat: Heartbeat,
+  steth: Stethoscope,
+  drop: Drop,
+  pill: Pill,
 }
 export type IconName = keyof typeof ICONS
 export function Icon({ d, className = 'size-6' }: { d: IconName; className?: string }) {
@@ -155,7 +197,7 @@ export function Screen({ title, children, footer, back = '/' }: { title: string;
         <h1 className="flex-1 truncate text-section">{title}</h1>
       </header>
       <main className="flex-1 px-4 py-4">{children}</main>
-      {footer && <div className="sticky bottom-0 border-t-hair border-line bg-bg px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">{footer}</div>}
+      {footer && <div className="sticky bottom-0 z-10 border-t-hair border-line bg-bg px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">{footer}</div>}
     </div>
   )
 }
@@ -190,13 +232,13 @@ export function Chip({ children }: { children: ReactNode }) {
   )
 }
 
-type TileProps = { label: string; image?: string; icon?: IconName; chip?: string; href?: string; onClick?: () => void; className?: string }
+type TileProps = { label: string; image?: string; icon?: IconName; chip?: string; href?: string; onClick?: () => void; className?: string; cover?: boolean }
 // Service tile: pale neutral square with a cut-out photo (or an icon), chip on the photo, label below.
-export function Tile({ label, image, icon, chip, href, onClick, className = '' }: TileProps) {
+export function Tile({ label, image, icon, chip, href, onClick, className = '', cover }: TileProps) {
   const body = (
     <>
       <span className="relative block aspect-square w-full overflow-hidden rounded-card bg-tile">
-        {image && <Image src={image} alt="" fill sizes="(max-width: 448px) 45vw, 200px" className="object-contain p-1.5" />}
+        {image && <Image src={image} alt="" fill sizes="(max-width: 448px) 45vw, 200px" className={cover ? 'object-cover' : 'object-contain p-1.5'} />}
         {icon && (
           <span className="absolute inset-0 grid place-items-center text-primary">
             <Icon d={icon} className="size-1/3" />
