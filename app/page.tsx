@@ -130,9 +130,10 @@ function Section({ title, children, className = '' }: { title: string; children:
   )
 }
 
-// Grocery orders are titled by item count; the service name already sits above the title.
+// Second line of a Book again card. Groceries show an item count, visit-style services show
+// the request ("Not cooling"), so the card does not repeat the service name twice.
 const cardTitle = (o: Order) =>
-  o.service === 'groceries' ? `${Object.keys(o.details).filter((k) => k !== 'Delivery').length} items` : o.title
+  o.service === 'groceries' ? `${Object.keys(o.details).filter((k) => k !== 'Delivery').length} items` : (o.details.Request ?? o.title)
 
 const REPAIR_ICON: Record<string, IconName> = { pipe: 'pipe', lightning: 'lightning', hammer: 'hammer' }
 
