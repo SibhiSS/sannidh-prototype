@@ -19,7 +19,7 @@ create table public.orders (
   phone text not null check (phone ~ '^[6-9][0-9]{9}$'),
   address_label text not null check (char_length(address_label) between 1 and 60),
   address_text text not null check (char_length(address_text) between 1 and 500),
-  service text not null check (service in ('repairs', 'groceries', 'ride')),
+  service text not null check (service ~ '^[a-z]{2,20}$'),
   title text not null check (char_length(title) between 1 and 80),
   details jsonb not null check (jsonb_typeof(details) = 'object' and pg_column_size(details) < 8000),
   bill jsonb not null check (jsonb_typeof(bill) = 'array' and pg_column_size(bill) < 8000),

@@ -1,177 +1,259 @@
 'use client'
 import Image from 'next/image'
 import Link from 'next/link'
-import { useEffect, useRef, useState } from 'react'
-import { APP_NAME, CALL_NUMBER, COMING_SOON, REPAIR_TYPES, SERVICES, serviceName } from '@/lib/config'
-import { useStore } from '@/lib/store'
+import { useRouter } from 'next/navigation'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
+import { APP_NAME, BOOKABLE, CALL_NUMBER, COMING_SOON, GROCERY_ITEMS, REPAIR_TYPES, SERVICES, money, serviceImage, serviceName, startingPrice } from '@/lib/config'
+import { useStore, type Order } from '@/lib/store'
 import Feedback from '@/components/feedback'
-import { Art, Icon, OrderingFor, Sheet, SimpleToggle, Tile } from '@/components/ui'
+import { Icon, OrderingFor, Sheet, SimpleToggle, Tile, addBtn, type IconName } from '@/components/ui'
 
-const BANNERS = [
-  { title: 'Plumber or electrician at your door', sub: 'Visit charge from ₹199', photo: '/assets/photos/repairs.jpg', href: '/repairs/plumbing' },
-  { title: 'Fresh vegetables by 8 AM', sub: 'Order by 9 PM tonight', photo: '/assets/photos/groceries.jpg', href: '/groceries' },
-  { title: 'Need an auto or cab?', sub: 'Tell us where and when', photo: '/assets/photos/ride.jpg', href: '/ride' },
-  { title: 'Prefer to talk?', sub: 'Call us and we book it for you', photo: '/assets/photos/call.jpg', href: `tel:${CALL_NUMBER}` },
+const HINTS = ['plumber', 'vegetables', 'auto ride', 'AC service', 'house cleaning']
+
+// Extra words people might type for each bookable service.
+const EXTRA_WORDS: Record<string, string> = {
+  cleaning: 'clean maid sweep mop deep',
+  laundry: 'wash iron clothes dhobi',
+  ac: 'air conditioner cooling technician',
+  pest: 'cockroach insects mosquito termite rat',
+  health: 'doctor nurse physio physiotherapy bp sugar blood test vitals checkup medicine pharmacy',
+}
+
+// What the search box can open. Plain keyword match, no backend.
+const SHORTCUTS = [
+  ...REPAIR_TYPES.map((t) => ({ label: t.name, sub: `Home repairs · ₹${t.visit} visit`, href: `/repairs/${t.key}`, words: `${t.name} ${t.key} repair ${t.issues.join(' ')} plumber electrician carpenter` })),
+  { label: 'Groceries & vegetables', sub: 'Delivered by 8 AM', href: '/groceries', words: `groceries vegetables grocery ${GROCERY_ITEMS.map((i) => i.name).join(' ')}` },
+  { label: 'Book a ride', sub: 'Auto, Mini, Sedan, SUV', href: '/ride', words: 'ride auto cab taxi car sedan suv mini' },
+  ...BOOKABLE.map((b) => ({ label: b.name, sub: `From ${money(startingPrice(b))}`, href: `/book/${b.key}`, words: `${b.name} ${b.options.map((o) => o.name + ' ' + o.packs.map((p) => p.name).join(' ')).join(' ')} ${EXTRA_WORDS[b.key] ?? ''}` })),
+  ...COMING_SOON.flatMap((g) => g.items.map((i) => ({ label: i.name, sub: 'Coming soon', href: '', words: i.name }))),
 ]
 
-function Banners() {
-  const ref = useRef<HTMLDivElement>(null)
-  const [i, setI] = useState(0)
+function SearchBar() {
+  const router = useRouter()
+  const [hint, setHint] = useState(0)
+  const [q, setQ] = useState('')
   useEffect(() => {
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
-    const t = setInterval(() => {
-      const el = ref.current
-      if (!el) return
-      const next = (Math.round(el.scrollLeft / el.clientWidth) + 1) % BANNERS.length
-      el.scrollTo({ left: next * el.clientWidth, behavior: 'smooth' })
-    }, 4000)
+    const t = setInterval(() => setHint((h) => (h + 1) % HINTS.length), 2500)
     return () => clearInterval(t)
   }, [])
+  const results = useMemo(() => {
+    const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean)
+    if (!words.length) return []
+    return SHORTCUTS.filter((s) => words.every((w) => s.words.toLowerCase().includes(w)))
+  }, [q])
+
   return (
-    <section aria-label="Offers" className="mt-5">
-      <div
-        ref={ref}
-        onScroll={(e) => setI(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
-        className="no-scrollbar flex snap-x snap-mandatory overflow-x-auto"
+    <div className="sticky top-0 z-20 bg-bg px-4 pt-2 pb-3 simple:hidden">
+      <form
+        role="search"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (results[0]) router.push(results[0].href)
+        }}
+        className="flex h-12 items-center gap-2 rounded-card border-hair border-line bg-bg px-3"
       >
-        {BANNERS.map((b) => (
-          <Link key={b.title} href={b.href} className="w-full shrink-0 snap-center px-4">
-            <div className="relative h-40 overflow-hidden rounded-2xl text-white">
-              <Image src={b.photo} alt="" fill sizes="(max-width: 448px) 100vw, 448px" className="object-cover" />
-              <div className="absolute inset-0 flex flex-col justify-end bg-linear-to-t from-black/80 via-black/35 to-transparent p-4">
-                <p className="max-w-[85%] text-xl leading-tight font-bold">{b.title}</p>
-                <p className="mt-1 text-sm opacity-90">{b.sub}</p>
-              </div>
-            </div>
+        <Icon d="search" className="size-5 shrink-0 text-muted" />
+        <input
+          type="search"
+          value={q}
+          onChange={(e) => setQ(e.target.value)}
+          placeholder={`Search '${HINTS[hint]}'`}
+          aria-label="Search services"
+          className="h-full min-w-0 flex-1 bg-transparent text-[14px] text-ink placeholder:text-muted focus:outline-none"
+        />
+      </form>
+      {q.trim() && (
+        <ul className="absolute inset-x-4 top-full z-20 -mt-1 overflow-hidden rounded-card border-hair border-line bg-bg shadow-hair">
+          {results.length === 0 ? (
+            <li className="px-4 py-3 text-meta text-muted">No match. Try plumber, milk or auto.</li>
+          ) : (
+            results.map((r) => (
+              <li key={r.label}>
+                {r.href ? (
+                  <Link href={r.href} className="flex min-h-12 flex-col justify-center border-b-hair border-line px-4 py-2 last:border-b-0">
+                    <span className="text-card">{r.label}</span>
+                    <span className="text-meta text-muted">{r.sub}</span>
+                  </Link>
+                ) : (
+                  <div className="flex min-h-12 flex-col justify-center border-b-hair border-line px-4 py-2 last:border-b-0">
+                    <span className="text-card text-muted">{r.label}</span>
+                    <span className="text-meta text-muted">{r.sub}</span>
+                  </div>
+                )}
+              </li>
+            ))
+          )}
+        </ul>
+      )}
+    </div>
+  )
+}
+
+// One line from real data: the most recent order that is still on its way.
+function ActiveOrder() {
+  const { orders } = useStore()
+  const o = orders.find((x) => x.status === 'sent' || x.status === 'confirmed')
+  if (!o) return null
+  return (
+    <Link href="/orders" className="mt-3 flex min-h-10 items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-meta font-semibold text-white">
+      <span className="line-clamp-2 min-w-0 flex-1">
+        {o.title} · {!o.saved ? 'Not sent' : o.status === 'sent' ? 'Request sent' : 'Confirmed'}
+      </span>
+      <Icon d="right" className="size-4 shrink-0" />
+    </Link>
+  )
+}
+
+function Header() {
+  return (
+    <header className="bg-linear-to-b from-primary from-[90%] to-bg px-4 pt-[calc(8px+env(safe-area-inset-top))] pb-9 text-white">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[17px] font-extrabold tracking-tight">{APP_NAME}</span>
+        <div className="flex items-center">
+          <SimpleToggle dark />
+          <a href={`tel:${CALL_NUMBER}`} aria-label="Call us" className="grid size-12 place-items-center rounded-full active:bg-white/10">
+            <Icon d="phone" className="size-6" />
+          </a>
+          <Link href="/profile" aria-label="Profile" className="grid size-12 place-items-center rounded-full active:bg-white/10 simple:hidden">
+            <Icon d="user" className="size-6" />
           </Link>
-        ))}
+        </div>
       </div>
-      <div className="mt-3 flex justify-center gap-1.5" aria-hidden>
-        {BANNERS.map((b, n) => (
-          <span key={b.title} className={`h-1.5 rounded-full transition-all ${n === i ? 'w-5 bg-brand' : 'w-1.5 bg-zinc-300'}`} />
-        ))}
+      <div className="mt-1">
+        <OrderingFor header />
       </div>
+      <ActiveOrder />
+    </header>
+  )
+}
+
+function Section({ title, children, className = '' }: { title: string; children: ReactNode; className?: string }) {
+  return (
+    <section className={`mt-6 ${className}`}>
+      <h2 className="mb-3 px-4 text-section">{title}</h2>
+      {children}
     </section>
   )
 }
 
-function CallUs({ big }: { big?: boolean }) {
-  return (
-    <a
-      href={`tel:${CALL_NUMBER}`}
-      className={`flex w-full items-center justify-center gap-3 rounded-2xl bg-brand font-bold text-white ${big ? 'h-20 text-2xl' : 'h-14 text-lg'}`}
-    >
-      <Icon d="phone" className={big ? 'size-8' : 'size-6'} /> Call us
-    </a>
-  )
+// Second line of a Book again card. Groceries show an item count; package services show the first
+// package ("Kitchen deep clean +1 more"); repairs show the problem. It never repeats the service name.
+const cardTitle = (o: Order) => {
+  if (o.service === 'groceries') return `${Object.keys(o.details).filter((k) => k !== 'Delivery').length} items`
+  if (o.service !== 'repairs' && o.details.Request) return o.details.Request
+  if (BOOKABLE.some((b) => b.key === o.service) && o.bill?.length) {
+    const first = o.bill[0].label.replace(/ × \d+$/, '')
+    return o.bill.length > 1 ? `${first} +${o.bill.length - 1} more` : first
+  }
+  return o.title
 }
 
-const TRUST = [
-  { icon: '/assets/3d/shield.png', title: 'Known local workers', sub: 'Checked by the Sannidh team before their first visit' },
-  { icon: '/assets/3d/tag.png', title: 'Clear prices', sub: 'You see the charge before you book. No surprises.' },
-  { icon: '/assets/3d/wallet.png', title: 'Pay after the work', sub: 'Cash or UPI, once you are happy' },
-]
+const SOON_ICON: Record<string, IconName> = {
+  scissors: 'scissors', massage: 'massage', walk: 'walk', cooking: 'cooking', paw: 'paw', plant: 'plant', car: 'car', file: 'file', printer: 'printer',
+  music: 'music', fire: 'fire', book: 'book', flower: 'flower', confetti: 'confetti', heartbeat: 'heartbeat', steth: 'steth', drop: 'drop', pill: 'pill',
+}
+
 
 export default function Home() {
-  const { simple, name, orders } = useStore()
+  const { orders } = useStore()
   const [repairs, setRepairs] = useState(false)
-
-  const live = SERVICES.map((s) => (
-    <Tile
-      key={s.key}
-      big={simple}
-      icon={s.icon}
-      label={s.name}
-      bg={s.bg}
-      badge={'badge' in s ? s.badge : undefined}
-      href={s.href ?? undefined}
-      onClick={s.href ? undefined : () => setRepairs(true)}
-    />
-  ))
 
   return (
     <>
-      <header className="rounded-b-3xl bg-brand px-4 pt-3 pb-4 text-white">
-        <div className="flex items-center justify-between gap-3">
-          <span className="text-2xl font-bold">{APP_NAME}</span>
-          <SimpleToggle dark />
+      <Header />
+      <SearchBar />
+
+      <main className="pb-6">
+        <section className="px-4 pt-1">
+          <h2 className="sr-only">Services</h2>
+          <div className="grid grid-cols-4 gap-x-2.5 gap-y-4 simple:grid-cols-2 simple:gap-4">
+            {SERVICES.map((s) => (
+              <Tile
+                key={s.key}
+                image={s.image}
+                label={s.name}
+                chip={'eta' in s ? s.eta : undefined}
+                className={s.core ? '' : 'simple:hidden'}
+                href={s.href ?? undefined}
+                onClick={s.href ? undefined : () => setRepairs(true)}
+              />
+            ))}
+          </div>
+        </section>
+
+        <div className="mt-6 hidden px-4 simple:block">
+          <a href={`tel:${CALL_NUMBER}`} className="flex h-16 w-full items-center justify-center gap-3 rounded-card bg-primary text-xl font-extrabold text-white">
+            <Icon d="phone" className="size-7" /> Call us to book
+          </a>
         </div>
-        {simple ? <p className="mt-2 text-xl">Vanakkam, {name}</p> : <div className="mt-2"><OrderingFor dark /></div>}
-      </header>
 
-      {simple ? (
-        <main className="space-y-4 px-4 py-5">
-          {live}
-          <CallUs big />
-          <Feedback />
-        </main>
-      ) : (
-        <main className="pb-6">
-          <Banners />
+        <Link
+          href="/repairs/plumbing"
+          className="mx-4 mt-4 flex items-center gap-3 rounded-card bg-primary-tint p-4 simple:hidden"
+        >
+          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-bg text-primary">
+            <Icon d="pipe" className="size-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-card text-ink">Plumber or electrician at your door</span>
+            <span className="block text-meta font-semibold text-primary">Visit from ₹199</span>
+          </span>
+          <Icon d="right" className="size-5 text-primary" />
+        </Link>
 
-          <section className="mt-6 px-4">
-            <h2 className="mb-4 text-xl font-bold">What do you need?</h2>
-            <div className="grid grid-cols-3 gap-x-4 gap-y-6">{live}</div>
-          </section>
-
-          {orders.length > 0 && (
-            <section className="mt-8">
-              <h2 className="mb-3 px-4 text-xl font-bold">Book again</h2>
-              <div className="no-scrollbar flex gap-3 overflow-x-auto px-4">
-                {orders.slice(0, 4).map((o) => (
-                  <Link key={o.id} href={o.href} className="w-56 shrink-0 rounded-2xl border-2 border-zinc-100 p-4">
-                    {serviceName(o.service) !== o.title && <p className="text-sm text-zinc-500">{serviceName(o.service)}</p>}
-                    <p className="text-lg font-bold">{o.title}</p>
-                    <p className="mt-1 truncate text-sm text-zinc-600">{o.address.label}</p>
-                    <p className="mt-3 font-semibold text-brand">Book again →</p>
+        {orders.length > 0 && (
+          <Section title="Book again" className="simple:hidden">
+            <div className="no-scrollbar flex gap-3 overflow-x-auto px-4 pb-1">
+              {orders.slice(0, 6).map((o) => (
+                <div key={o.id} className="flex w-[148px] shrink-0 flex-col">
+                  <Link href={o.href} className="relative block aspect-[4/3] overflow-hidden rounded-card bg-tile">
+                    <Image src={serviceImage(o.service)} alt="" fill sizes="148px" className="object-contain p-2" />
                   </Link>
-                ))}
-              </div>
-            </section>
-          )}
-
-          <section className="mt-8 px-4">
-            <h2 className="mb-4 text-xl font-bold">Coming soon</h2>
-            <div className="grid grid-cols-4 gap-x-3 gap-y-6">
-              {COMING_SOON.map((c) => (
-                <Tile key={c.name} icon={c.icon} label={c.name} disabled />
+                  <p className="mt-2 truncate text-meta text-muted">{serviceName(o.service)}</p>
+                  {/* line-clamp wraps at word boundaries, so text is never cut mid-word */}
+                  <p className="line-clamp-2 min-h-[2lh] text-card">{cardTitle(o)}</p>
+                  <p className="mt-0.5 line-clamp-2 text-meta text-muted">{o.address.label}</p>
+                  <div className="mt-auto flex justify-end pt-2">
+                    <Link href={o.href} className={`${addBtn} h-8`}>
+                      Book
+                    </Link>
+                  </div>
+                </div>
               ))}
             </div>
-          </section>
+          </Section>
+        )}
 
-          <section className="mx-4 mt-8 rounded-2xl bg-brand-light/50 p-5">
-            <h2 className="mb-4 text-xl font-bold">Why families trust {APP_NAME}</h2>
-            <ul className="space-y-4">
-              {TRUST.map((t) => (
-                <li key={t.title} className="flex gap-3">
-                  <span className="grid size-12 shrink-0 place-items-center rounded-full bg-white">
-                    <Art src={t.icon} size={32} />
-                  </span>
-                  <span>
-                    <span className="block font-semibold">{t.title}</span>
-                    <span className="block text-sm text-zinc-600">{t.sub}</span>
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </section>
+        <div className="mt-6 px-4">
+          <Feedback />
+        </div>
 
-          <section className="mx-4 mt-6 rounded-2xl border-2 border-zinc-100 p-5">
-            <p className="text-lg font-bold">Prefer to talk to a person?</p>
-            <p className="mb-4 text-zinc-600">Call us and we will book it for you.</p>
-            <CallUs />
-          </section>
-
-          <div className="mx-4 mt-6">
-            <Feedback />
+        <section className="mt-8 px-4 simple:hidden">
+          <h2 className="text-section">Coming soon</h2>
+          <p className="mt-1 mb-4 text-meta text-muted">More services are on the way. These cannot be booked yet.</p>
+          <div className="space-y-4">
+            {COMING_SOON.map((g) => (
+              <div key={g.group}>
+                <h3 className="mb-2 text-meta font-bold tracking-wide text-muted uppercase">{g.group}</h3>
+                <ul className="flex flex-wrap gap-2">
+                  {g.items.map((i) => (
+                    <li key={i.name} className="flex min-h-9 items-center gap-1.5 rounded-full bg-tile px-3 py-1.5 text-label font-semibold text-ink">
+                      <Icon d={SOON_ICON[i.icon]} className="size-4 shrink-0 text-muted" />
+                      {i.name}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
-        </main>
-      )}
+        </section>
+      </main>
 
       <Sheet open={repairs} onClose={() => setRepairs(false)} title="Home repairs">
-        <div className={simple ? 'space-y-4' : 'grid grid-cols-3 gap-x-4 gap-y-6'}>
+        <div className="grid grid-cols-3 gap-3 simple:grid-cols-2">
           {REPAIR_TYPES.map((t) => (
-            <Tile key={t.key} big={simple} icon={t.icon} label={t.name} bg="bg-sky-100" badge={`₹${t.visit} visit`} href={`/repairs/${t.key}`} />
+            <Tile key={t.key} cover image={t.image} label={t.name} chip={`₹${t.visit} visit`} href={`/repairs/${t.key}`} />
           ))}
         </div>
       </Sheet>

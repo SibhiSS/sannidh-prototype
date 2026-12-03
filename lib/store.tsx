@@ -76,6 +76,10 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     } catch {}
     setReady(true)
   }, [])
+  // Simple mode is a set of CSS tokens keyed on <html data-simple> (app/globals.css).
+  useEffect(() => {
+    document.documentElement.toggleAttribute('data-simple', simple)
+  }, [simple])
   useEffect(() => {
     if (!ready) return
     try {

@@ -54,7 +54,7 @@ export default function Feedback() {
             <button className={`${btn} mt-3`} disabled={!message.trim() || state === 'busy'} onClick={send}>
               {state === 'busy' ? 'Sending…' : 'Send feedback'}
             </button>
-            {state === 'failed' && <p role="alert" className="mt-3 text-red-700">Could not send. Check your internet and try again.</p>}
+            {state === 'failed' && <p role="alert" className="mt-3 text-danger">Could not send. Check your internet and try again.</p>}
           </>
         )}
       </Sheet>

@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { GROCERY_CUTOFF, GROCERY_ITEMS, money } from '@/lib/config'
 import { useStore } from '@/lib/store'
-import { Art, Screen } from '@/components/ui'
+import { Icon, Photo, Screen, addBtn } from '@/components/ui'
 
 const CATEGORIES = [...new Set(GROCERY_ITEMS.map((i) => i.category))]
 
@@ -26,32 +26,30 @@ export default function Groceries() {
 
   return (
     <Screen title="Groceries & vegetables">
-      <p className="flex items-center gap-3 rounded-2xl bg-lime-100 p-4 font-semibold">
-        <Art src="/assets/3d/sunrise.png" size={36} /> {GROCERY_CUTOFF}
+      <p className="flex items-center gap-3 rounded-card bg-primary-tint p-4 text-card text-ink">
+        <Icon d="sunrise" className="size-7 shrink-0 text-primary" /> {GROCERY_CUTOFF}
       </p>
       <div className="pb-28">
         {CATEGORIES.map((c) => (
           <section key={c} className="mt-6">
             <h2 className="text-lg font-bold">{c}</h2>
-            <ul className="divide-y divide-zinc-100">
+            <ul className="divide-y divide-line">
               {GROCERY_ITEMS.filter((i) => i.category === c).map((i) => {
                 const n = qty[i.id] ?? 0
                 return (
                   <li key={i.id} className="flex items-center gap-3 py-3">
-                    <span className="grid size-16 shrink-0 place-items-center rounded-xl bg-zinc-50">
-                      <Art src={i.icon} size={44} />
-                    </span>
+                    <Photo src={i.photo} className="size-20 rounded-2xl" sizes="80px" />
                     <div className="min-w-0 flex-1">
                       <p className="font-semibold">{i.name}</p>
-                      <p className="text-sm text-zinc-500">{i.unit}</p>
+                      <p className="text-sm text-muted">{i.unit}</p>
                       <p className="font-semibold">{money(i.price)}</p>
                     </div>
                     {n === 0 ? (
-                      <button onClick={() => set(i.id, 1)} className="h-12 w-28 rounded-xl border-2 border-brand font-bold text-brand">
+                      <button onClick={() => set(i.id, 1)} className={`${addBtn} h-12 w-28 text-sm`}>
                         ADD
                       </button>
                     ) : (
-                      <div className="flex h-12 w-28 items-center justify-between rounded-xl bg-brand text-white">
+                      <div className="flex h-12 w-28 items-center justify-between rounded-btn bg-primary font-bold text-white">
                         <button aria-label={`Less ${i.name}`} onClick={() => set(i.id, n - 1)} className="h-12 w-10 text-2xl">−</button>
                         <span className="font-semibold" aria-live="polite">{n}</span>
                         <button aria-label={`More ${i.name}`} onClick={() => set(i.id, n + 1)} className="h-12 w-10 text-2xl">+</button>
@@ -67,7 +65,7 @@ export default function Groceries() {
       {count > 0 && (
         <button
           onClick={next}
-          className="fixed inset-x-0 bottom-6 z-20 mx-auto flex h-16 w-[calc(100%-2rem)] max-w-[calc(28rem-2rem)] items-center justify-between rounded-2xl bg-brand px-5 text-white shadow-xl"
+          className="fixed inset-x-0 bottom-[calc(24px+env(safe-area-inset-bottom))] z-20 mx-auto flex h-16 w-[calc(100%-2rem)] max-w-[calc(28rem-2rem)] items-center justify-between rounded-2xl bg-primary px-5 text-white shadow-hair"
         >
           <span className="text-left">
             <span className="block text-sm opacity-90">{count} {count === 1 ? 'item' : 'items'}</span>

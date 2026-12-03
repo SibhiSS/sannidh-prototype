@@ -13,11 +13,11 @@ These override anything below that disagrees.
 - This is now a **pilot study**, not only a feedback demo.
 - **Admin dashboard is in scope** at `/admin`: requests, status changes, residents, feedback, CSV export.
 - **No OTP login for the pilot.** Residents enter name, mobile number and address once and give consent. Numbers are unverified.
-- **Family flow is hidden** (screen removed; it is in git history at commit `419e5c9`). Residents can save several addresses.
+- **Family flow is hidden** (screen removed; the latest version is in git history at commit `dc8a8c2`). Residents can save several addresses.
 - **Feedback button** (`[PROPOSED-10]`) approved.
-- **Services:** home repairs, groceries, ride. Medicine delivery stays "coming soon".
-- **Demo data removed.** Made-up time promises ("60 mins", "5 mins", vehicle ETAs) removed.
-- **Still unconfirmed by Sibhi:** all prices and fares, the 9 PM / 8 AM grocery promise, "Known local workers, checked by the Sannidh team".
+- **Services:** all 8 live services stay bookable, including Health at home (Sibhi, 3 Dec 2026, after being told bookings record who asked for health visits). This overrides the "no health data" lines below for bookings only; still no medical details are typed or stored.
+- **Demo data removed.** Made-up arrival times (service chips, vehicle ETAs) removed; only the grocery "By 8 AM" stays.
+- **Still unconfirmed by Sibhi:** all prices, fares and package durations, the 9 PM / 8 AM grocery promise, laundry return times.
 
 **Backend setup** (3 Dec 2026): Supabase project `sannidh` (`aqfyrsozkckcejfxayrk`, Mumbai) in a second Supabase account. `supabase/schema.sql` is applied. The two `NEXT_PUBLIC_SUPABASE_*` variables are set in Vercel and `.env.local`.
 
@@ -65,6 +65,12 @@ Admin access: Sibhi creates the user in Supabase (Authentication → Users → A
 - **Supabase (1 Dec 2026):** new hosted project, Mumbai region (ap-south-1).
 - **Front end first (1 Dec 2026):** backend (Supabase project, Twilio, auth) is on hold. Build the front end only, from mock-ups and inspiration apps Sibhi shares. This overrides the Section 9 build order until Sibhi says otherwise.
 - **Demo data (1 Dec 2026):** overrides rule 5 for the demo build. Claude fills sample people, addresses, orders, grocery items and estimated Chennai prices, clearly marked as demo. WhatsApp and Call us use Sibhi's number 9789662300. The home screen gets an Urban Company style look with a scrolling banner. Colours are Claude's choice until Sibhi says otherwise.
+- **Restyle (2 Dec 2026):** home screen follows a dense grid layout (teal header, sticky search, photo tiles, Book again row) in Sannidh teal with Plus Jakarta Sans and Phosphor icons. Simple mode switches design tokens via `<html data-simple>`.
+- **PWA (2 Dec 2026):** `[PROPOSED-1]` approved. Installable manifest, icons and an offline service worker (`public/sw.js`). Deployed at sannidh.vercel.app (`[OPEN-14]`: Vercel).
+- **More services (2 Dec 2026):** house cleaning, laundry, AC service and pest control are bookable through one generic form (`/book/[service]`). Medicine delivery, doctor visits, lab tests and elder care stay as the text-only "Coming soon" line, because healthcare belongs to other faculty (see above). Prices are demo estimates. Simple mode shows only repairs, groceries and rides.
+- **Coming-soon list, answers `[OPEN-8]` (2 Dec 2026):** Prof. Nithya's list of services to add (photo of her message): hair cut services, massage, physiotherapy, home cooking, recreation events organising, bhajans / prayer meeting, ritual services at home, flower selling during functions, home cleaning, pet care, auto mobile care, document filling services, vitals monitoring, periodic health checkup services, printing services, sastrigal services, blood test measuring, gardening support, washing clothes, and a 20th item cut off in the photo (reads "Ironi..."). All are shown as non-tappable "Coming soon" chips, grouped, and hidden in Simple mode. Home cleaning, washing clothes and ironing are already live (House cleaning, Laundry), so they are not repeated. Medicine delivery is kept from the earlier list; doctor visits, lab tests and elder care were dropped as they overlap with her list. The photo may continue past item 20, so ask for the rest.
+- **Health at home, live for the demo (2 Dec 2026):** Sibhi asked for the health items to be bookable "for demo". Physiotherapy, vitals check, health checkup, blood tests and medicine delivery are one service (`/book/health`) with demo prices. It is a plain booking: no symptoms, medicines or other medical details are typed or stored in the app (plan section 7), the form has no free-text box, and the team phones the resident. Fulfilment stays with the other faculty contacts (`[OPEN-6]` still needs a real answer before any live pilot).
+- **Booking screen (2 Dec 2026):** the visit-style services use a package list with photos (pick a category, ADD packages, pick a day and 2-hour slot, then Confirm), laid out like Urban Company's. No ratings or reviews, because the plan rules them out. Package prices are demo estimates.
 - **Login (1 Dec 2026):** `[PROPOSED-11]` approved. Phone OTP with Supabase test numbers. Sibhi sets up a Twilio account (hosted Supabase requires an SMS provider even for test numbers) and adds its keys in the Supabase dashboard.
 
 ---

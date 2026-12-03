@@ -31,7 +31,7 @@ export default function Welcome() {
   return (
     <main className="px-4 py-8">
       <h1 className="text-3xl font-bold">Welcome to {APP_NAME}</h1>
-      <p className="mt-2 text-lg text-zinc-600">Tell us who you are once. Then book home services in a few taps.</p>
+      <p className="mt-2 text-lg text-muted">Tell us who you are once. Then book home services in a few taps.</p>
       <form onSubmit={join} className="mt-6 space-y-4">
         <label className="block">
           <span className="mb-1 block font-semibold">Your name</span>
@@ -40,14 +40,14 @@ export default function Welcome() {
         <label className="block">
           <span className="mb-1 block font-semibold">Mobile number</span>
           <input className={input} type="tel" inputMode="tel" autoComplete="tel" maxLength={16} value={phone} onChange={(e) => setPhone(e.target.value)} />
-          {phone.length >= 10 && !mobile && <span className="mt-1 block text-red-700">Enter a 10-digit mobile number.</span>}
+          {phone.length >= 10 && !mobile && <span className="mt-1 block text-danger">Enter a 10-digit mobile number.</span>}
         </label>
         <label className="block">
           <span className="mb-1 block font-semibold">Flat number and address</span>
           <textarea className={input} rows={3} autoComplete="street-address" maxLength={500} value={address} onChange={(e) => setAddress(e.target.value)} />
         </label>
-        <label className="flex gap-3 rounded-2xl bg-zinc-50 p-4">
-          <input type="checkbox" className="mt-1 size-6 shrink-0 accent-brand" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+        <label className="flex gap-3 rounded-2xl bg-tile p-4">
+          <input type="checkbox" className="mt-1 size-6 shrink-0 accent-primary" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
           <span>
             This is a pilot study. I agree that the {APP_NAME} team may store my name, number, address, requests and feedback, use them to
             arrange services and study the pilot, and contact me about them.
