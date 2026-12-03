@@ -1,63 +1,57 @@
 'use client'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { VEHICLES, money } from '@/lib/config'
-import { useStore } from '@/lib/store'
-import { DateTimeFields, Photo, Icon, NOW, Screen, btn, input, whenOk, whenText, type When } from '@/components/ui'
+import { CALL_NUMBER, VEHICLES, money } from '@/lib/config'
+import { useRepeat, useStore, useT } from '@/lib/store'
+import { Photo, Icon, Screen, btn, input } from '@/components/ui'
+import { SlotPicker, slotReady, slotText, type SlotValue } from '@/components/slots'
 
 export default function Ride() {
   const { selected, targets, setDraft } = useStore()
   const router = useRouter()
+  const t = useT()
   const [drop, setDrop] = useState('')
   const [vehicle, setVehicle] = useState(VEHICLES[0])
-  const [when, setWhen] = useState<When>(NOW)
-  const toggleLater = () => setWhen({ ...when, later: !when.later })
+  const [slot, setSlot] = useState<SlotValue | null>({ kind: 'asap' })
   const places = targets.filter((t) => t.address.id !== selected?.address.id)
+
+  useRepeat('/ride', (o) => {
+    setDrop(o.details.Drop ?? '')
+    setVehicle(VEHICLES.find((v) => v.key === o.details.Vehicle) ?? VEHICLES[0])
+    setSlot({ kind: 'asap' })
+  })
 
   const next = () => {
     setDraft({
       service: 'ride',
       title: `${vehicle.key} ride`,
       href: '/ride',
-      details: { Drop: drop.trim(), Vehicle: vehicle.key, When: whenText(when), Fare: `From ${money(vehicle.from)}, pay the driver` },
+      details: { Drop: drop.trim(), Vehicle: vehicle.key, When: slotText(slot), Fare: `From ${money(vehicle.from)}, pay the driver` },
     })
     router.push('/confirm')
   }
 
   return (
     <Screen
-      title="Book a ride"
+      title={t('Book a ride')}
       footer={
-        <div className="flex gap-3">
-          <button className={btn} disabled={!drop.trim() || !whenOk(when)} onClick={next}>
-            Choose {vehicle.key}
-          </button>
-          <button
-            aria-label="Schedule for later"
-            aria-pressed={when.later}
-            onClick={toggleLater}
-            className={`grid size-14 shrink-0 place-items-center rounded-xl border-2 ${when.later ? 'border-primary bg-primary text-white' : 'border-line'}`}
-          >
-            <Icon d="calendar" />
-          </button>
-        </div>
+        <button className={btn} disabled={!drop.trim() || !slotReady(slot)} onClick={next}>
+          {!drop.trim() ? t('Type where to go') : !slotReady(slot) ? t('Pick a time slot') : t('Choose {v}', { v: t(vehicle.key) })}
+        </button>
       }
     >
       <div className="flex gap-3">
         <span className="mt-1.5 size-3 shrink-0 rounded-full bg-primary" />
         <div className="min-w-0">
-          <p className="text-sm text-muted">Pickup{selected ? ` · ${selected.name}` : ''}</p>
-          <p className="truncate font-semibold">{selected ? `${selected.address.label} · ${selected.address.text}` : 'Add your address on the next screen'}</p>
+          <p className="text-sm text-muted">{t('Pickup')}{selected ? ` · ${selected.name}` : ''}</p>
+          <p className="truncate font-semibold">{selected ? `${t(selected.address.label)} · ${selected.address.text}` : t('Add your address on the next screen')}</p>
         </div>
       </div>
 
-      <div className="relative mt-4">
-        <input className={`${input} h-14 pr-28! text-lg!`} placeholder="Where to?" aria-label="Where to?" maxLength={500} value={drop} onChange={(e) => setDrop(e.target.value)} />
-        <button onClick={toggleLater} className="absolute top-1/2 right-2 flex h-10 -translate-y-1/2 items-center gap-1 rounded-full bg-tile px-3 text-sm font-semibold">
-          {when.later ? 'Later' : 'Now'} <Icon d="down" className="size-4" />
-        </button>
-      </div>
-      {when.later && <DateTimeFields value={when} onChange={setWhen} />}
+      <label className="mt-4 block">
+        <span className="mb-1 block font-semibold">{t('Where to?')}</span>
+        <input className={`${input} h-14`} maxLength={500} value={drop} onChange={(e) => setDrop(e.target.value)} />
+      </label>
 
       {places.length > 0 && (
         <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
@@ -67,13 +61,13 @@ export default function Ride() {
               onClick={() => setDrop(`${p.address.label}, ${p.address.text}`)}
               className="flex h-12 shrink-0 items-center gap-2 rounded-full border-2 border-line px-4 font-medium"
             >
-              <Icon d="pin" className="size-4" /> {p.address.label}
+              <Icon d="pin" className="size-4" /> {t(p.address.label)}
             </button>
           ))}
         </div>
       )}
 
-      <h2 className="mt-6 mb-3 text-lg font-semibold">Choose a ride</h2>
+      <h2 className="mt-6 mb-3 text-lg font-semibold">{t('Choose a ride')}</h2>
       <div role="radiogroup" className="space-y-3">
         {VEHICLES.map((v) => (
           <button
@@ -83,23 +77,25 @@ export default function Ride() {
             onClick={() => setVehicle(v)}
             className={`flex w-full items-center gap-3 rounded-2xl p-2.5 text-left ${vehicle.key === v.key ? 'border-primary bg-primary-tint ring-2 ring-primary' : 'border-line'} border-2`}
           >
-            <Photo src={v.photo} className="h-20 w-28 rounded-xl" sizes="112px" />
+            <Photo src={v.photo} className="h-20 w-24 rounded-xl" sizes="96px" />
             <span className="min-w-0 flex-1">
               <span className="block text-xl font-bold">
-                {v.key} <span className="text-sm font-normal text-muted">· {v.seats} seats</span>
+                {t(v.key)} <span className="text-sm font-normal text-muted">· {t('{n} seats', { n: v.seats })}</span>
               </span>
-              <span className="block truncate text-sm text-muted">{v.note}</span>
-            </span>
-            <span className="text-right">
-              <span className="block text-xs text-muted">from</span>
-              <span className="block text-lg font-bold">{money(v.from)}</span>
+              <span className="block text-sm text-muted">{t(v.note)}</span>
+              <span className="block text-lg font-bold">{t('From {p}', { p: money(v.from) })}</span>
             </span>
           </button>
         ))}
       </div>
       <p className="mt-4 flex items-center gap-2 text-muted">
-        <Icon d="wallet" className="size-5" /> Pay the driver by cash or UPI
+        <Icon d="wallet" className="size-5 shrink-0" /> {t('Pay the driver by cash or UPI')}
       </p>
+
+      <SlotPicker title={t('When do you need the ride?')} value={slot} onChange={setSlot} />
+      <a href={`tel:${CALL_NUMBER}`} className="mt-3 flex min-h-12 items-center justify-center gap-2 text-center font-bold text-primary underline">
+        <Icon d="phone" className="size-5 shrink-0" /> {t('Need another time? Call us')}
+      </a>
     </Screen>
   )
 }

@@ -19,3 +19,14 @@ export function toCsv(rows: Record<string, unknown>[]) {
   }
   return [keys.map(cell), ...rows.map((r) => keys.map((k) => cell(r[k])))].map((r) => r.join(',')).join('\r\n')
 }
+
+/** Quantities from a past bill, for "Book again": "Kitchen clean × 2" -> { 'k-basic': 2 }. Items no longer sold are dropped. */
+export function repeatQty(bill: { label: string }[] | undefined, items: { id: string; name: string }[]) {
+  const qty: Record<string, number> = {}
+  for (const c of bill ?? []) {
+    const m = c.label.match(/^(.*) × (\d+)$/)
+    const item = m && items.find((i) => i.name === m[1])
+    if (item) qty[item.id] = Number(m[2])
+  }
+  return qty
+}

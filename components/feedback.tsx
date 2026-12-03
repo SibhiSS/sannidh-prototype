@@ -1,11 +1,12 @@
 'use client'
 import { useState } from 'react'
 import { db, timeout } from '@/lib/db'
-import { useStore } from '@/lib/store'
+import { useStore, useT } from '@/lib/store'
 import { Sheet, btn, btn2, input } from './ui'
 
 export default function Feedback() {
   const { name, phone } = useStore()
+  const t = useT()
   const [open, setOpen] = useState(false)
   const [message, setMessage] = useState('')
   const [state, setState] = useState<'idle' | 'busy' | 'sent' | 'failed'>('idle')
@@ -32,13 +33,13 @@ export default function Feedback() {
         }}
         className={btn2}
       >
-        Tell us what you think
+        {t('Tell us what you think')}
       </button>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Your feedback">
+      <Sheet open={open} onClose={() => setOpen(false)} title={t('Your feedback')}>
         {state === 'sent' ? (
           <>
-            <p role="status" className="mb-4 text-lg">Thank you. We have received it.</p>
-            <button className={btn} onClick={() => setOpen(false)}>Close</button>
+            <p role="status" className="mb-4 text-lg">{t('Thank you. We have received it.')}</p>
+            <button className={btn} onClick={() => setOpen(false)}>{t('Close')}</button>
           </>
         ) : (
           <>
@@ -46,15 +47,15 @@ export default function Feedback() {
               className={input}
               rows={5}
               maxLength={2000}
-              aria-label="Your feedback"
-              placeholder="What was easy? What was hard? What else do you need?"
+              aria-label={t('Your feedback')}
+              placeholder={t('What was easy? What was hard? What else do you need?')}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
             />
             <button className={`${btn} mt-3`} disabled={!message.trim() || state === 'busy'} onClick={send}>
-              {state === 'busy' ? 'Sending…' : 'Send feedback'}
+              {state === 'busy' ? t('Sending…') : t('Send feedback')}
             </button>
-            {state === 'failed' && <p role="alert" className="mt-3 text-danger">Could not send. Check your internet and try again.</p>}
+            {state === 'failed' && <p role="alert" className="mt-3 text-danger">{t('Could not send. Check your internet and try again.')}</p>}
           </>
         )}
       </Sheet>

@@ -3,19 +3,20 @@ import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { PRICES, money, serviceName } from '@/lib/config'
-import { saveOrder, useStore, type Order } from '@/lib/store'
+import { saveOrder, useStore, useT, type Order } from '@/lib/store'
 import { Icon, OrderingFor, Screen, btn } from '@/components/ui'
 
 export default function Confirm() {
   const { draft, selected, name, phone, addOrder } = useStore()
   const router = useRouter()
+  const t = useT()
   const [busy, setBusy] = useState(false)
 
   if (!draft)
     return (
-      <Screen title="Confirm request">
-        <p className="text-muted">Nothing to confirm yet.</p>
-        <Link href="/" className={`${btn} mt-4`}>Go home</Link>
+      <Screen title={t('Confirm request')}>
+        <p className="text-muted">{t('Nothing to confirm yet.')}</p>
+        <Link href="/" className={`${btn} mt-4`}>{t('Go home')}</Link>
       </Screen>
     )
 
@@ -36,48 +37,48 @@ export default function Confirm() {
 
   return (
     <Screen
-      title="Confirm request"
+      title={t('Confirm request')}
       footer={
         <>
           <div className="mb-3">
             <OrderingFor />
           </div>
           <button className={btn} disabled={!selected || busy} onClick={send}>
-            {busy ? 'Sending…' : <>Send request{total > 0 && ` · ${money(total)}`}</>}
+            {busy ? t('Sending…') : <>{t('Send request')}{total > 0 && ` · ${money(total)}`}</>}
           </button>
         </>
       }
     >
-      <p className="text-muted">{serviceName(draft.service)}</p>
-      <h2 className="text-2xl font-bold">{draft.title}</h2>
+      <p className="text-muted">{t(serviceName(draft.service))}</p>
+      <h2 className="text-2xl font-bold">{t(draft.title)}</h2>
 
       <dl className="mt-4 divide-y divide-line rounded-2xl border-2 border-line">
         {Object.entries(draft.details).map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4 p-4">
-            <dt className="text-muted">{k}</dt>
-            <dd className="text-right font-semibold">{v}</dd>
+            <dt className="text-muted">{t(k)}</dt>
+            <dd className="text-right font-semibold">{k === 'Note' || k === 'Drop' ? v : t(v)}</dd>
           </div>
         ))}
       </dl>
 
       {bill.length > 0 && (
         <section className="mt-6 rounded-2xl border-2 border-line p-4">
-          <h3 className="mb-2 text-lg font-bold">Bill details</h3>
+          <h3 className="mb-2 text-lg font-bold">{t('Bill details')}</h3>
           {bill.map((c) => (
-            <div key={c.label} className="flex justify-between py-1">
-              <span className="text-muted">{c.label}</span>
+            <div key={c.label} className="flex justify-between gap-4 py-1">
+              <span className="text-muted">{t(c.label)}</span>
               <span>{money(c.amount)}</span>
             </div>
           ))}
           <div className="mt-2 flex justify-between border-t border-line pt-3 text-lg font-bold">
-            <span>To pay</span>
+            <span>{t('To pay')}</span>
             <span>{money(total)}</span>
           </div>
         </section>
       )}
 
       <p className="mt-4 flex items-center gap-2 rounded-xl bg-tile p-4 text-muted">
-        <Icon d="wallet" className="size-5 shrink-0" /> Pay after the service, by cash or UPI
+        <Icon d="wallet" className="size-5 shrink-0" /> {t('Pay after the service, by cash or UPI')}
       </p>
     </Screen>
   )

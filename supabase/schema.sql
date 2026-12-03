@@ -73,3 +73,14 @@ as $$
 $$;
 revoke all on function public.order_statuses(text[]) from public;
 grant execute on function public.order_statuses(text[]) to anon, authenticated;
+
+-- Lets a phone cancel a request whose id it holds, while it is still open. Returns the status afterwards.
+create function public.cancel_order(order_id text)
+returns text
+language sql volatile security definer set search_path = ''
+as $$
+  update public.orders set status = 'cancelled' where id = order_id and status in ('sent', 'confirmed');
+  select o.status from public.orders o where o.id = order_id;
+$$;
+revoke all on function public.cancel_order(text) from public;
+grant execute on function public.cancel_order(text) to anon, authenticated;

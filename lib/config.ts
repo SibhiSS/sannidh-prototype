@@ -31,16 +31,15 @@ export const GROCERY_ITEMS: GroceryItem[] = [
 ]
 
 // image: cut-out photo on a transparent background, shown on the neutral tile colour.
-// core: shown in Simple mode; the rest are hidden there so elderly users see three large tiles.
 export const SERVICES = [
-  { key: 'repairs', name: 'Home repairs', image: '/images/services/repairs.webp', href: null, core: true },
-  { key: 'groceries', name: 'Groceries & vegetables', image: '/images/services/groceries.webp', href: '/groceries', eta: 'By 8 AM', core: true },
-  { key: 'ride', name: 'Book a ride', image: '/images/services/ride.webp', href: '/ride', core: true },
-  { key: 'cleaning', name: 'House cleaning', image: '/images/services/cleaning.webp', href: '/book/cleaning', core: false },
-  { key: 'laundry', name: 'Laundry', image: '/images/services/laundry.webp', href: '/book/laundry', core: false },
-  { key: 'ac', name: 'AC service', image: '/images/services/ac.webp', href: '/book/ac', core: false },
-  { key: 'pest', name: 'Pest control', image: '/images/services/pest.webp', href: '/book/pest', core: false },
-  { key: 'health', name: 'Health at home', image: '/images/services/health.webp', href: '/book/health', core: false },
+  { key: 'repairs', name: 'Home repairs', image: '/images/services/repairs.webp', href: null },
+  { key: 'groceries', name: 'Groceries & vegetables', image: '/images/services/groceries.webp', href: '/groceries', eta: 'By 8 AM' },
+  { key: 'ride', name: 'Book a ride', image: '/images/services/ride.webp', href: '/ride' },
+  { key: 'cleaning', name: 'House cleaning', image: '/images/services/cleaning.webp', href: '/book/cleaning' },
+  { key: 'laundry', name: 'Laundry', image: '/images/services/laundry.webp', href: '/book/laundry' },
+  { key: 'ac', name: 'AC service', image: '/images/services/ac.webp', href: '/book/ac' },
+  { key: 'pest', name: 'Pest control', image: '/images/services/pest.webp', href: '/book/pest' },
+  { key: 'health', name: 'Health at home', image: '/images/services/health.webp', href: '/book/health' },
 ] as const
 export const serviceImage = (key: string) => SERVICES.find((s) => s.key === key)?.image ?? SERVICES[0].image
 

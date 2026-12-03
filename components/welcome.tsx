@@ -3,18 +3,20 @@ import { useState } from 'react'
 import { APP_NAME } from '@/lib/config'
 import { savePerson } from '@/lib/db'
 import { cleanPhone } from '@/lib/format'
-import { newId, useStore } from '@/lib/store'
-import { btn, input } from './ui'
+import { newId, useStore, useT } from '@/lib/store'
+import { LanguageToggle, btn, input } from './ui'
 
 export default function Welcome() {
   const { update } = useStore()
+  const t = useT()
   const [name, setName] = useState('')
   const [phone, setPhone] = useState('')
   const [address, setAddress] = useState('')
   const [agree, setAgree] = useState(false)
   const [busy, setBusy] = useState(false)
   const mobile = cleanPhone(phone)
-  const ok = name.trim() && mobile && address.trim() && agree && !busy
+  const missing = [!name.trim() && 'your name', !mobile && 'a 10-digit mobile number', !address.trim() && 'your address', !agree && 'a tick in the box'].filter((x): x is string => Boolean(x))
+  const ok = !missing.length && !busy
 
   const join = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -29,32 +31,37 @@ export default function Welcome() {
   }
 
   return (
-    <main className="px-4 py-8">
-      <h1 className="text-3xl font-bold">Welcome to {APP_NAME}</h1>
-      <p className="mt-2 text-lg text-muted">Tell us who you are once. Then book home services in a few taps.</p>
+    <main className="px-4 py-6">
+      <LanguageToggle />
+      <h1 className="mt-4 text-3xl font-bold">{t('Welcome to {app}', { app: APP_NAME })}</h1>
+      <p className="mt-2 text-lg text-muted">{t('Tell us who you are once. Then book home services in a few taps.')}</p>
       <form onSubmit={join} className="mt-6 space-y-4">
         <label className="block">
-          <span className="mb-1 block font-semibold">Your name</span>
+          <span className="mb-1 block font-semibold">{t('Your name')}</span>
           <input className={input} autoComplete="name" maxLength={80} value={name} onChange={(e) => setName(e.target.value)} />
         </label>
         <label className="block">
-          <span className="mb-1 block font-semibold">Mobile number</span>
+          <span className="mb-1 block font-semibold">{t('Mobile number')}</span>
           <input className={input} type="tel" inputMode="tel" autoComplete="tel" maxLength={16} value={phone} onChange={(e) => setPhone(e.target.value)} />
-          {phone.length >= 10 && !mobile && <span className="mt-1 block text-danger">Enter a 10-digit mobile number.</span>}
+          {phone.length >= 10 && !mobile && <span className="mt-1 block text-danger">{t('Enter a 10-digit mobile number.')}</span>}
         </label>
         <label className="block">
-          <span className="mb-1 block font-semibold">Flat number and address</span>
+          <span className="mb-1 block font-semibold">{t('Flat number and address')}</span>
           <textarea className={input} rows={3} autoComplete="street-address" maxLength={500} value={address} onChange={(e) => setAddress(e.target.value)} />
         </label>
         <label className="flex gap-3 rounded-2xl bg-tile p-4">
-          <input type="checkbox" className="mt-1 size-6 shrink-0 accent-primary" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
+          <input type="checkbox" className="mt-1 size-7 shrink-0 accent-primary" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
           <span>
-            This is a pilot study. I agree that the {APP_NAME} team may store my name, number, address, requests and feedback, use them to
-            arrange services and study the pilot, and contact me about them.
+            {t('This is a pilot study. I agree that the {app} team may store my name, number, address, requests and feedback, use them to arrange services and study the pilot, and contact me about them.', { app: APP_NAME })}
           </span>
         </label>
+        {missing.length > 0 && (
+          <p role="status" className="font-semibold">
+            {t('To start, we still need:')} {missing.map((m) => t(m)).join(', ')}
+          </p>
+        )}
         <button type="submit" className={btn} disabled={!ok}>
-          {busy ? 'Saving…' : 'Start'}
+          {busy ? t('Saving…') : t('Start')}
         </button>
       </form>
     </main>

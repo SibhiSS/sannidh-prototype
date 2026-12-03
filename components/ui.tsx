@@ -45,18 +45,18 @@ import {
 } from '@phosphor-icons/react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState, type ReactNode } from 'react'
-import { useStore, type Address } from '@/lib/store'
+import { useStore, useT, type Address } from '@/lib/store'
 import Welcome from './welcome'
 
 export const btn =
-  'flex h-14 w-full items-center justify-center rounded-btn bg-primary px-4 text-base font-bold text-white disabled:bg-line disabled:text-muted simple:h-16 simple:text-lg'
+  'flex min-h-14 w-full items-center justify-center rounded-btn bg-primary px-4 py-2 text-center text-base font-bold text-white disabled:bg-line disabled:text-muted simple:min-h-16 simple:text-lg'
 export const btn2 =
-  'flex h-14 w-full items-center justify-center rounded-btn border-hair border-line bg-bg px-4 text-base font-bold text-ink simple:h-16 simple:text-lg'
+  'flex min-h-14 w-full items-center justify-center rounded-btn border-2 border-field bg-bg px-4 py-2 text-center text-base font-bold text-ink simple:min-h-16 simple:text-lg'
 export const input =
-  'w-full rounded-btn border-hair border-line bg-bg px-4 py-3 text-base text-ink focus:border-primary focus:outline-none'
+  'w-full rounded-btn border-2 border-field bg-bg px-4 py-3 text-base text-ink focus:border-primary focus:outline-none'
 // Blinkit-style outlined action (ADD / BOOK).
 export const addBtn =
-  'inline-flex items-center justify-center rounded-btn border border-primary bg-primary-tint px-4 text-[12px] font-extrabold uppercase tracking-wide text-primary'
+  'inline-flex items-center justify-center rounded-btn border border-primary bg-primary-tint px-4 text-meta font-extrabold uppercase tracking-wide text-primary'
 
 // One icon set (Phosphor), one weight, everywhere.
 const ICONS = {
@@ -123,12 +123,13 @@ const TABS = [
 ] as const
 
 export function Shell({ children }: { children: ReactNode }) {
-  const { simple, ready, joined } = useStore()
+  const { ready, joined } = useStore()
+  const t = useT()
   const path = usePathname()
   // The admin dashboard is a desktop page with its own sign-in: no phone frame, no resident signup.
   if (path.startsWith('/admin')) return <>{children}</>
   const gated = !ready || !joined
-  const showNav = !gated && !simple && TABS.some((t) => t.href === path)
+  const showNav = !gated && TABS.some((t) => t.href === path)
   return (
     <div className={`mx-auto min-h-dvh max-w-md bg-bg ${showNav ? 'pb-nav' : ''}`}>
       {ready && !joined && <Welcome />}
@@ -137,15 +138,15 @@ export function Shell({ children }: { children: ReactNode }) {
       {showNav && (
         <nav className="fixed inset-x-0 bottom-0 z-30 mx-auto max-w-md border-t-hair border-line bg-bg pb-[env(safe-area-inset-bottom)]">
           <div className="flex h-(--nav-h)">
-            {TABS.map((t) => (
+            {TABS.map((tab) => (
               <Link
-                key={t.href}
-                href={t.href}
-                aria-current={path === t.href ? 'page' : undefined}
-                className={`flex flex-1 flex-col items-center justify-center gap-1 text-[11px] font-semibold ${path === t.href ? 'text-primary' : 'text-muted'}`}
+                key={tab.href}
+                href={tab.href}
+                aria-current={path === tab.href ? 'page' : undefined}
+                className={`flex flex-1 flex-col items-center justify-center gap-1 text-center text-meta leading-tight font-semibold ${path === tab.href ? 'text-primary' : 'text-muted'}`}
               >
-                <Icon d={t.icon} className="size-6" />
-                {t.label}
+                <Icon d={tab.icon} className="size-6" />
+                {t(tab.label)}
               </Link>
             ))}
           </div>
@@ -157,15 +158,16 @@ export function Shell({ children }: { children: ReactNode }) {
 
 export function SimpleToggle({ dark }: { dark?: boolean }) {
   const { simple, setSimple } = useStore()
+  const t = useT()
   return (
     <button
       role="switch"
       aria-checked={simple}
       onClick={() => setSimple(!simple)}
-      className={`flex h-12 shrink-0 items-center gap-2 text-[12px] font-bold simple:h-14 simple:text-base ${dark ? 'text-white' : 'text-ink'}`}
+      className={`flex h-12 shrink-0 items-center gap-2 text-meta font-bold simple:h-14 ${dark ? 'text-white' : 'text-ink'}`}
     >
       <span className={`flex h-8 items-center gap-2 rounded-full px-3 simple:h-11 ${dark ? 'bg-white/15' : 'bg-tile'}`}>
-        Simple mode
+        {t('Simple mode')}
         <span className={`relative h-4 w-7 rounded-full transition-colors simple:h-6 simple:w-10 ${simple ? 'bg-white' : dark ? 'bg-white/35' : 'bg-line'}`}>
           <span
             className={`absolute top-0.5 size-3 rounded-full transition-[left] simple:size-5 ${simple ? 'left-3.5 bg-primary simple:left-4.5' : 'left-0.5 bg-white'}`}
@@ -176,10 +178,30 @@ export function SimpleToggle({ dark }: { dark?: boolean }) {
   )
 }
 
+// Both names are always shown in their own script, so either reader can find theirs.
+export function LanguageToggle() {
+  const { lang, update } = useStore()
+  return (
+    <div role="radiogroup" aria-label="Language / மொழி" className="grid grid-cols-2 gap-2">
+      {(['en', 'ta'] as const).map((l) => (
+        <button
+          key={l}
+          role="radio"
+          aria-checked={lang === l}
+          onClick={() => update({ lang: l })}
+          className={`min-h-14 rounded-btn border-2 text-base font-bold ${lang === l ? 'border-primary bg-primary-tint text-primary' : 'border-field'}`}
+        >
+          {l === 'en' ? 'English' : 'தமிழ்'}
+        </button>
+      ))}
+    </div>
+  )
+}
+
 export function TabHeader({ title }: { title: string }) {
   return (
-    <div className="flex items-center justify-between gap-3 px-4 pt-2 pb-2">
-      <h1 className="truncate text-display">{title}</h1>
+    <div className="flex flex-wrap items-center justify-between gap-x-3 px-4 pt-2 pb-2">
+      <h1 className="text-display">{title}</h1>
       <SimpleToggle />
     </div>
   )
@@ -187,17 +209,18 @@ export function TabHeader({ title }: { title: string }) {
 
 export function Screen({ title, children, footer, back = '/' }: { title: string; children: ReactNode; footer?: ReactNode; back?: string }) {
   const router = useRouter()
+  const t = useT()
   return (
     <div className="flex min-h-dvh flex-col">
       <header className="sticky top-0 z-10 flex items-center gap-1 border-b-hair border-line bg-bg px-2 py-1">
         <button
-          aria-label="Back"
+          aria-label={t('Back')}
           onClick={() => (history.length > 1 ? router.back() : router.push(back))}
           className="grid size-12 place-items-center rounded-full active:bg-tile"
         >
           <Icon d="back" />
         </button>
-        <h1 className="flex-1 truncate text-section">{title}</h1>
+        <h1 className="line-clamp-2 flex-1 text-section">{title}</h1>
       </header>
       <main className="flex-1 px-4 py-4">{children}</main>
       {footer && <div className="sticky bottom-0 z-10 border-t-hair border-line bg-bg px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">{footer}</div>}
@@ -206,10 +229,11 @@ export function Screen({ title, children, footer, back = '/' }: { title: string;
 }
 
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
+  const t = useT()
   if (!open) return null
   return (
     <div className="fixed inset-0 z-40 mx-auto flex max-w-md flex-col justify-end bg-black/50" onClick={onClose}>
-      <button aria-label="Close" onClick={onClose} className="mr-4 mb-3 grid size-12 place-items-center self-end rounded-full bg-bg">
+      <button aria-label={t('Close')} onClick={onClose} className="mr-4 mb-3 grid size-12 place-items-center self-end rounded-full bg-bg">
         <Icon d="close" />
       </button>
       <div
@@ -268,58 +292,6 @@ export function Tile({ label, image, icon, chip, href, onClick, className = '', 
   )
 }
 
-export function RadioCard({ checked, onClick, title, sub }: { checked: boolean; onClick: () => void; title: string; sub?: string }) {
-  return (
-    <button
-      role="radio"
-      aria-checked={checked}
-      onClick={onClick}
-      className={`flex w-full items-center gap-3 rounded-card border p-4 text-left ${checked ? 'border-primary bg-primary-tint' : 'border-line'}`}
-    >
-      <span className="flex-1">
-        <span className="block text-base font-bold">{title}</span>
-        {sub && <span className="block text-sm text-muted">{sub}</span>}
-      </span>
-      <span className={`grid size-6 place-items-center rounded-full border-2 ${checked ? 'border-primary' : 'border-line'}`}>
-        {checked && <span className="size-3 rounded-full bg-primary" />}
-      </span>
-    </button>
-  )
-}
-
-export type When = { later: boolean; date: string; time: string }
-export const NOW: When = { later: false, date: '', time: '' }
-export const whenText = (w: When) => (w.later ? `${w.date} at ${w.time}` : 'As soon as possible')
-export const whenOk = (w: When) => !w.later || Boolean(w.date && w.time)
-
-export function DateTimeFields({ value, onChange }: { value: When; onChange: (w: When) => void }) {
-  return (
-    <div className="mt-3 grid grid-cols-2 gap-3">
-      <label className="block">
-        <span className="mb-1 block text-sm font-semibold">Day</span>
-        <input type="date" min={new Date().toLocaleDateString('en-CA')} className={input} value={value.date} onChange={(e) => onChange({ ...value, date: e.target.value })} />
-      </label>
-      <label className="block">
-        <span className="mb-1 block text-sm font-semibold">Time</span>
-        <input type="time" className={input} value={value.time} onChange={(e) => onChange({ ...value, time: e.target.value })} />
-      </label>
-    </div>
-  )
-}
-
-export function WhenPicker({ title, value, onChange }: { title: string; value: When; onChange: (w: When) => void }) {
-  return (
-    <section className="mt-6">
-      <h2 className="mb-3 text-section">{title}</h2>
-      <div role="radiogroup" className="space-y-3">
-        <RadioCard checked={!value.later} onClick={() => onChange({ ...value, later: false })} title="As soon as possible" />
-        <RadioCard checked={value.later} onClick={() => onChange({ ...value, later: true })} title="Schedule for later" sub="Choose a day and time" />
-      </div>
-      {value.later && <DateTimeFields value={value} onChange={onChange} />}
-    </section>
-  )
-}
-
 // Short place name from an address: "Flat 3B, Lakshmi Apartments, ..." -> "Lakshmi Apartments".
 export function placeName(a: Address) {
   const part = a.text
@@ -332,36 +304,38 @@ export function placeName(a: Address) {
 // Person/address switcher. `header` = big line in the teal home header; otherwise a compact row.
 export function OrderingFor({ header }: { header?: boolean }) {
   const { selected, targets, update, simple } = useStore()
+  // Simple mode offers a switch only when there is a second address to switch to.
+  const fixed = simple && targets.length < 2
   const [open, setOpen] = useState(false)
+  const t = useT()
   if (!selected)
     return (
       <Link href="/profile" className={`block rounded-card border border-dashed p-3 text-center font-bold ${header ? 'border-white/50 text-white' : 'border-line'}`}>
-        Add your address to start
+        {t('Add your address to start')}
       </Link>
     )
   const body = header ? (
     <span className="min-w-0 flex-1">
-      <span className="block text-meta font-semibold text-white/80">Deliver to</span>
+      <span className="block text-meta font-semibold text-white/80">{t('Deliver to')}</span>
       <span className="flex items-center gap-1 text-display text-white">
-        <span className="truncate">
-          {selected.address.label} · {placeName(selected.address)}
+        <span className="line-clamp-2">
+          {t(selected.address.label)} · {placeName(selected.address)}
         </span>
-        {!simple && <Icon d="down" className="size-5 shrink-0" />}
+        {!fixed && <Icon d="down" className="size-5 shrink-0" />}
       </span>
     </span>
   ) : (
     <>
       <Icon d="pin" className="size-5 shrink-0 text-primary" />
       <span className="min-w-0 flex-1">
-        <span className="block text-meta text-muted">Deliver to</span>
-        <span className="block truncate text-card">{selected.address.label}</span>
+        <span className="block text-meta text-muted">{t('Deliver to')}</span>
+        <span className="block truncate text-card">{t(selected.address.label)}</span>
         <span className="block truncate text-meta text-muted">{selected.address.text}</span>
       </span>
-      {!simple && <Icon d="down" className="size-5" />}
+      {!fixed && <Icon d="down" className="size-5" />}
     </>
   )
-  // Simple mode: orders go to the user's own address; switching happens only in normal mode.
-  if (simple) return <div className="flex min-w-0 items-center gap-3">{body}</div>
+  if (fixed) return <div className="flex min-w-0 items-center gap-3">{body}</div>
   return (
     <>
       <button
@@ -370,27 +344,27 @@ export function OrderingFor({ header }: { header?: boolean }) {
       >
         {body}
       </button>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Which address?">
+      <Sheet open={open} onClose={() => setOpen(false)} title={t('Which address?')}>
         <div className="space-y-2">
-          {targets.map((t) => (
+          {targets.map((x) => (
             <button
-              key={t.address.id}
+              key={x.address.id}
               onClick={() => {
-                update({ selectedId: t.address.id })
+                update({ selectedId: x.address.id })
                 setOpen(false)
               }}
-              className={`flex w-full items-center gap-3 rounded-card border p-3 text-left ${t.address.id === selected.address.id ? 'border-primary bg-primary-tint' : 'border-line'}`}
+              className={`flex w-full items-center gap-3 rounded-card border p-3 text-left ${x.address.id === selected.address.id ? 'border-primary bg-primary-tint' : 'border-line'}`}
             >
               <Icon d="pin" className="size-5 shrink-0 text-primary" />
               <span className="min-w-0 flex-1">
-                <span className="block text-card">{t.address.label}</span>
-                <span className="block truncate text-meta text-muted">{t.address.text}</span>
+                <span className="block text-card">{t(x.address.label)}</span>
+                <span className="block truncate text-meta text-muted">{x.address.text}</span>
               </span>
             </button>
           ))}
         </div>
-        <Link href="/profile" className="mt-3 block py-3 text-center font-bold text-primary underline">
-          Manage my addresses
+        <Link href="/profile" onClick={() => setOpen(false)} className="mt-3 block py-3 text-center font-bold text-primary underline">
+          {t('Manage my addresses')}
         </Link>
       </Sheet>
     </>

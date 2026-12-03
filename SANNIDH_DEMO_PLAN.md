@@ -226,3 +226,12 @@ Secrets (Supabase keys, Razorpay test keys) go in environment variables only. Ne
 - A booking made in the app saves to Supabase and opens WhatsApp with a correct prefilled message
 - The family flow works end to end between two phones
 - No invented data anywhere; no real payments; no real SMS; no health data stored
+
+## Elder-friendly changes (3 Dec 2026, approved by Sibhi: items 1–9, 11–16, 19)
+
+- Simple mode is on by default, saved on the phone, keeps the bottom tabs and shows all 8 services. This answers [PROPOSED-8] and replaces the three-tile Simple mode.
+- Larger text and buttons, darker input borders. "Send on WhatsApp" appears only after a failed send. Removing an address asks first, and the last one cannot be removed.
+- Rides use the same time buttons as other services: as soon as possible, or a 2-hour slot between 8 AM and 6 PM in the next 3 days. Other times are booked by phone.
+- Signup lists what is missing. Statuses refresh and unsent requests retry on every screen.
+- Residents can cancel an open request (database function `cancel_order`, in `supabase/schema.sql`). Book again copies the old choices; the time is chosen again.
+- Tamil added (`lib/i18n.ts`) with a language switch at signup and on Profile. Requests are still stored in English. UNCONFIRMED: the Tamil has not been checked by a native reader.
