@@ -6,6 +6,23 @@ Stack: Next.js + Supabase, delivered as a web app (installable PWA). Android app
 
 ---
 
+## Pilot study changes (3 Dec 2026, approved by Sibhi)
+
+These override anything below that disagrees.
+
+- This is now a **pilot study**, not only a feedback demo.
+- **Admin dashboard is in scope** at `/admin`: requests, status changes, residents, feedback, CSV export.
+- **No OTP login for the pilot.** Residents enter name, mobile number and address once and give consent. Numbers are unverified.
+- **Family flow is hidden** (screen removed; it is in git history at commit `419e5c9`). Residents can save several addresses.
+- **Feedback button** (`[PROPOSED-10]`) approved.
+- **Services:** home repairs, groceries, ride. Medicine delivery stays "coming soon".
+- **Demo data removed.** Made-up time promises ("60 mins", "5 mins", vehicle ETAs) removed.
+- **Still unconfirmed by Sibhi:** all prices and fares, the 9 PM / 8 AM grocery promise, "Known local workers, checked by the Sannidh team".
+
+**Backend setup** (3 Dec 2026): Supabase project `sannidh` (`aqfyrsozkckcejfxayrk`, Mumbai) in a second Supabase account. `supabase/schema.sql` is applied. The two `NEXT_PUBLIC_SUPABASE_*` variables are set in Vercel and `.env.local`.
+
+Admin access: Sibhi creates the user in Supabase (Authentication → Users → Add user), then that user's id goes into the `admins` table.
+
 ## 0. Rules for Claude (read first, follow strictly)
 
 1. **Do not assume anything.** If a detail is not written in this file, stop and ask Sibhi. Do not fill gaps with "sensible defaults".

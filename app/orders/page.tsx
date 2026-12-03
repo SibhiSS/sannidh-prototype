@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { CALL_NUMBER, serviceName } from '@/lib/config'
 import { useStore, type Order, type Status } from '@/lib/store'
 import { Icon, Sheet, TabHeader, btn2 } from '@/components/ui'
@@ -15,8 +15,19 @@ const STATUS_CLS: Record<Status, string> = {
 const date = (iso: string) => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
 
 export default function Orders() {
-  const { orders, ready } = useStore()
+  const { orders, ready, sync } = useStore()
   const [open, setOpen] = useState<Order | null>(null)
+  const latest = useRef(sync)
+  useEffect(() => {
+    latest.current = sync
+  })
+  // On every visit, and every 30 s while the screen is open.
+  useEffect(() => {
+    if (!ready) return // saved orders are not loaded yet
+    latest.current()
+    const t = setInterval(() => latest.current(), 30000)
+    return () => clearInterval(t)
+  }, [ready])
 
   return (
     <>
@@ -33,10 +44,10 @@ export default function Orders() {
                     <span className="block font-semibold">{o.title}</span>
                     <span className="block text-sm text-zinc-500">
                       {/* dates only after mount: server and phone time zones can differ */}
-                      {ready && `${date(o.createdAt)} · `}For {o.forName || 'you'} · {o.address.label}
+                      {ready && `${date(o.createdAt)} · `}{o.address.label}
                     </span>
                   </span>
-                  <span className={`rounded-full px-3 py-1 text-sm font-semibold ${STATUS_CLS[o.status]}`}>{STATUS[o.status]}</span>
+                  <span className={`rounded-full px-3 py-1 text-sm font-semibold ${o.saved ? STATUS_CLS[o.status] : 'bg-red-100 text-red-900'}`}>{o.saved ? STATUS[o.status] : 'Not sent'}</span>
                   <Icon d="right" className="size-5 text-zinc-400" />
                 </button>
               </li>
@@ -46,12 +57,12 @@ export default function Orders() {
       </main>
 
       {open && (
-        <Sheet open onClose={() => setOpen(null)} title={STATUS[open.status]}>
+        <Sheet open onClose={() => setOpen(null)} title={open.saved ? STATUS[open.status] : 'Not sent yet'}>
           <p className="-mt-3 mb-4 text-zinc-500">
             {serviceName(open.service)} · {open.title}
           </p>
           <dl className="divide-y divide-zinc-100 rounded-2xl border-2 border-zinc-100">
-            {[['For', `${open.forName || 'You'} · ${open.address.label}`], ['Address', open.address.text], ...Object.entries(open.details), ['Placed', date(open.createdAt)]].map(([k, v]) => (
+            {[['Address', `${open.address.label}, ${open.address.text}`], ...Object.entries(open.details), ['Placed', date(open.createdAt)]].map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4 p-4">
                 <dt className="text-zinc-600">{k}</dt>
                 <dd className="text-right font-semibold">{v}</dd>

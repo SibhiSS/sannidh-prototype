@@ -55,7 +55,7 @@ export default function RepairForm({ typeKey }: { typeKey: string }) {
         <span className="mb-2 block font-medium">
           Anything else? <span className="font-normal text-zinc-500">(optional)</span>
         </span>
-        <textarea rows={2} className={input} value={problem} onChange={(e) => setProblem(e.target.value)} />
+        <textarea rows={2} maxLength={500} className={input} value={problem} onChange={(e) => setProblem(e.target.value)} />
       </label>
 
       <WhenPicker title="When should they arrive?" value={when} onChange={setWhen} />

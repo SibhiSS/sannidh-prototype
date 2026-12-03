@@ -1,4 +1,4 @@
-// DEMO VALUES (Sibhi, 1 Dec 2026): prices are rough Chennai averages for the resident demo, not real quotes.
+// UNCONFIRMED: prices are rough Chennai estimates from the demo (1 Dec 2026). Sibhi must confirm them before residents rely on them.
 export const APP_NAME = 'Sannidh'
 export const WHATSAPP_NUMBER = '919789662300' // [OPEN-2] digits only, with country code
 export const CALL_NUMBER = '+919789662300' // [OPEN-3]
@@ -31,9 +31,9 @@ export const GROCERY_ITEMS: GroceryItem[] = [
 ]
 
 export const SERVICES = [
-  { key: 'repairs', name: 'Home repairs', icon: '/assets/3d/repairs.png', href: null, badge: '60 mins', bg: 'bg-sky-100' },
+  { key: 'repairs', name: 'Home repairs', icon: '/assets/3d/repairs.png', href: null, bg: 'bg-sky-100' },
   { key: 'groceries', name: 'Groceries & vegetables', icon: '/assets/3d/groceries.png', href: '/groceries', badge: 'By 8 AM', bg: 'bg-lime-100' },
-  { key: 'ride', name: 'Book a ride', icon: '/assets/3d/ride.png', href: '/ride', badge: '5 mins', bg: 'bg-amber-100' },
+  { key: 'ride', name: 'Book a ride', icon: '/assets/3d/ride.png', href: '/ride', bg: 'bg-amber-100' },
 ] as const
 
 export const REPAIR_TYPES = [
@@ -43,8 +43,8 @@ export const REPAIR_TYPES = [
 ]
 
 export const VEHICLES = [
-  { key: 'Auto', icon: '/assets/3d/ride.png', from: 50, eta: 'About 4 mins away', seats: 3 },
-  { key: 'Cab', icon: '/assets/3d/taxi.png', from: 150, eta: 'About 7 mins away', seats: 4 },
+  { key: 'Auto', icon: '/assets/3d/ride.png', from: 50, seats: 3 },
+  { key: 'Cab', icon: '/assets/3d/taxi.png', from: 150, seats: 4 },
 ]
 
 export const COMING_SOON = [

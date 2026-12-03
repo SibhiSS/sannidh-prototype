@@ -1,27 +1,49 @@
 'use client'
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import type { Charge } from './config'
-import { demoData } from './demo'
+import { db, savePerson, timeout, type Person } from './db'
 
 export type Address = { id: string; label: string; text: string }
-export type Member = { id: string; name: string; relation: string; address: Address }
-export type Target = { name: string; relation?: string; address: Address }
+export type Target = { name: string; address: Address }
 export type Status = 'sent' | 'confirmed' | 'done' | 'cancelled'
 export type Draft = { service: string; title: string; href: string; details: Record<string, string>; bill?: Charge[] }
-export type Order = Draft & { id: string; forName: string; address: Address; status: Status; createdAt: string }
+// saved: the order has reached the database, so the team can see it.
+export type Order = Draft & { id: string; forName: string; address: Address; status: Status; createdAt: string; saved: boolean }
 
 export type Data = {
+  joined: boolean
+  unsent: Person | null // signup that has not reached the database yet
   name: string
+  phone: string
   addresses: Address[]
   selectedId: string | null
-  members: Member[]
-  requests: Member[]
   orders: Order[]
-  family: { name: string; code: string } | null
-  joinCode: string | null
 }
-// shortcut: browser storage stands in for Supabase so the front end works alone; data stays on this one device. Replace when the backend is built.
-const KEY = 'sannidh-demo-v2'
+const EMPTY: Data = { joined: false, unsent: null, name: '', phone: '', addresses: [], selectedId: null, orders: [] }
+const KEY = 'sannidh-pilot-v1'
+
+type Who = { name: string; phone: string }
+
+/** True once the order is in the database. Safe to repeat: the same id is only stored once. */
+export async function saveOrder(o: Order, who: Who) {
+  if (!db) return false
+  try {
+    const { error } = await db.from('orders').insert({
+      id: o.id,
+      resident_name: who.name,
+      phone: who.phone,
+      address_label: o.address.label,
+      address_text: o.address.text,
+      service: o.service,
+      title: o.title,
+      details: o.details,
+      bill: o.bill ?? [],
+    }).abortSignal(timeout())
+    return !error || error.code === '23505'
+  } catch {
+    return false
+  }
+}
 
 type Store = Data & {
   ready: boolean
@@ -29,25 +51,28 @@ type Store = Data & {
   selected: Target | null
   simple: boolean
   setSimple: (v: boolean) => void
-  draft: Draft | null
+  draft: (Draft & { id: string }) | null
   setDraft: (d: Draft | null) => void
   update: (p: Partial<Data>) => void
-  resetDemo: () => void
+  addOrder: (o: Order) => void
+  sync: () => Promise<void>
 }
 const Ctx = createContext<Store | null>(null)
 
 export function StoreProvider({ children }: { children: ReactNode }) {
-  const [data, setData] = useState<Data>(demoData)
+  const [data, setData] = useState<Data>(EMPTY)
   const [ready, setReady] = useState(false)
   const [simple, setSimple] = useState(false) // not persisted: [PROPOSED-8] is unapproved
-  const [draft, setDraft] = useState<Draft | null>(null)
+  const [draft, setDraftState] = useState<Store['draft']>(null)
+  // The id belongs to the draft, not the Confirm screen: Next keeps screens alive between visits.
+  const setDraft = useCallback((d: Draft | null) => setDraftState(d && { ...d, id: newId() }), [])
 
   useEffect(() => {
     try {
       const saved = localStorage.getItem(KEY)
       // Read after mount, not in useState's initializer: pages are prerendered, so that would break hydration.
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      if (saved) setData({ ...demoData(), ...JSON.parse(saved) })
+      if (saved) setData({ ...EMPTY, ...JSON.parse(saved) })
     } catch {}
     setReady(true)
   }, [])
@@ -58,17 +83,39 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     } catch {}
   }, [data, ready])
 
+  useEffect(() => {
+    const p = data.unsent
+    if (!ready || !p) return
+    const retry = async () => {
+      if (await savePerson(p)) setData((d) => ({ ...d, unsent: null }))
+    }
+    const t = setInterval(retry, 30000)
+    return () => clearInterval(t)
+  }, [ready, data.unsent])
+
   const update = (p: Partial<Data>) => setData((d) => ({ ...d, ...p }))
-  // Simple mode orders only for the user's own address (plan 6.2).
-  const targets: Target[] = [
-    ...data.addresses.map((a) => ({ name: data.name || 'You', address: a })),
-    ...(simple ? [] : data.members.map((m) => ({ name: m.name, relation: m.relation, address: m.address }))),
-  ]
+  const addOrder = (o: Order) => setData((d) => ({ ...d, orders: [o, ...d.orders.filter((x) => x.id !== o.id)] }))
+
+  // Re-sends orders that did not reach the database, then picks up status changes made by the team.
+  const sync = async () => {
+    if (!db || !data.orders.length) return
+    const sent = new Set<string>()
+    for (const o of data.orders) if (!o.saved && (await saveOrder(o, data))) sent.add(o.id)
+    const status = new Map<string, Status>()
+    try {
+      const { data: rows } = await db.rpc('order_statuses', { ids: data.orders.slice(0, 100).map((o) => o.id) }).abortSignal(timeout())
+      for (const r of (rows ?? []) as { id: string; status: Status }[]) status.set(r.id, r.status)
+    } catch {}
+    setData((d) => ({
+      ...d,
+      orders: d.orders.map((o) => ({ ...o, saved: o.saved || sent.has(o.id) || status.has(o.id), status: status.get(o.id) ?? o.status })),
+    }))
+  }
+
+  const targets: Target[] = data.addresses.map((a) => ({ name: data.name, address: a }))
   const selected = targets.find((t) => t.address.id === data.selectedId) ?? targets[0] ?? null
   return (
-    <Ctx.Provider
-      value={{ ...data, ready, targets, selected, simple, setSimple, draft, setDraft, update, resetDemo: () => setData(demoData()) }}
-    >
+    <Ctx.Provider value={{ ...data, ready, targets, selected, simple, setSimple, draft, setDraft, update, addOrder, sync }}>
       {children}
     </Ctx.Provider>
   )
@@ -80,13 +127,13 @@ export function useStore() {
   return s
 }
 
-// Not crypto.randomUUID: it is missing on plain-http LAN testing from a phone.
-export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
+// Unguessable, because knowing an order id reveals its status. Not crypto.randomUUID: it is missing on plain-http LAN testing.
+export const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('')
 
-export const orderText = (o: Order) =>
+export const orderText = (o: Order, who: Who) =>
   [
     `New request: ${o.title}`,
-    `For: ${o.forName || '-'}`,
+    `From: ${who.name}, ${who.phone}`,
     `Address: ${o.address.label}, ${o.address.text}`,
     ...Object.entries(o.details).map(([k, v]) => `${k}: ${v}`),
     ...(o.bill?.length ? [`Total: ₹${o.bill.reduce((n, c) => n + c.amount, 0)}`] : []),

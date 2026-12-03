@@ -52,7 +52,7 @@ export default function Ride() {
       </div>
 
       <div className="relative mt-4">
-        <input className={`${input} h-14 pr-28! text-lg!`} placeholder="Where to?" aria-label="Where to?" value={drop} onChange={(e) => setDrop(e.target.value)} />
+        <input className={`${input} h-14 pr-28! text-lg!`} placeholder="Where to?" aria-label="Where to?" maxLength={500} value={drop} onChange={(e) => setDrop(e.target.value)} />
         <button onClick={toggleLater} className="absolute top-1/2 right-2 flex h-10 -translate-y-1/2 items-center gap-1 rounded-full bg-zinc-100 px-3 text-sm font-semibold">
           {when.later ? 'Later' : 'Now'} <Icon d="down" className="size-4" />
         </button>
@@ -88,7 +88,6 @@ export default function Ride() {
               <span className="block text-xl font-bold">
                 {v.key} <span className="text-sm font-normal text-zinc-500">· {v.seats} seats</span>
               </span>
-              <span className="block text-sm text-zinc-600">{v.eta}</span>
             </span>
             <span className="text-right">
               <span className="block text-xs text-zinc-500">from</span>

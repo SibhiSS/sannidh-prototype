@@ -1,10 +1,15 @@
 'use client'
 import { useState } from 'react'
+import { cleanPhone } from '@/lib/format'
 import { newId, useStore } from '@/lib/store'
+import Feedback from '@/components/feedback'
 import { TabHeader, btn, input } from '@/components/ui'
 
 export default function Profile() {
-  const { name, addresses, selectedId, update, resetDemo } = useStore()
+  const { name, phone, addresses, selectedId, update } = useStore()
+  // null until edited, so the saved values show once they load.
+  const [edit, setEdit] = useState<{ name: string; phone: string } | null>(null)
+  const me = edit ?? { name, phone }
   const [label, setLabel] = useState('')
   const [text, setText] = useState('')
 
@@ -21,10 +26,28 @@ export default function Profile() {
     <>
       <TabHeader title="Profile" />
       <main className="space-y-6 px-4 pb-6">
-        <label className="block">
-          <span className="mb-2 block text-lg font-semibold">Your name</span>
-          <input className={input} value={name} onChange={(e) => update({ name: e.target.value })} />
-        </label>
+        <section className="space-y-3">
+          <label className="block">
+            <span className="mb-2 block text-lg font-semibold">Your name</span>
+            <input className={input} maxLength={80} value={me.name} onChange={(e) => setEdit({ ...me, name: e.target.value })} />
+          </label>
+          <label className="block">
+            <span className="mb-2 block text-lg font-semibold">Mobile number</span>
+            <input className={input} type="tel" inputMode="tel" maxLength={16} value={me.phone} onChange={(e) => setEdit({ ...me, phone: e.target.value })} />
+          </label>
+          {edit && (
+            <button
+              className={btn}
+              disabled={!edit.name.trim() || !cleanPhone(edit.phone)}
+              onClick={() => {
+                update({ name: edit.name.trim(), phone: cleanPhone(edit.phone) })
+                setEdit(null)
+              }}
+            >
+              Save changes
+            </button>
+          )}
+        </section>
 
         <section>
           <h2 className="mb-3 text-lg font-semibold">Addresses</h2>
@@ -46,18 +69,13 @@ export default function Profile() {
 
         <section className="rounded-2xl border-2 border-zinc-100 p-5">
           <h2 className="mb-3 text-lg font-semibold">Add an address</h2>
-          <input className={input} aria-label="Address name" placeholder="Name, like Home" value={label} onChange={(e) => setLabel(e.target.value)} />
-          <textarea className={`${input} mt-3`} rows={3} aria-label="Full address" placeholder="Full address" value={text} onChange={(e) => setText(e.target.value)} />
+          <input className={input} maxLength={60} aria-label="Address name" placeholder="Name, like Home" value={label} onChange={(e) => setLabel(e.target.value)} />
+          <textarea className={`${input} mt-3`} rows={3} maxLength={500} aria-label="Full address" placeholder="Full address" value={text} onChange={(e) => setText(e.target.value)} />
           <button className={`${btn} mt-3`} disabled={!label.trim() || !text.trim()} onClick={add}>
             Save address
           </button>
         </section>
-        <button
-          onClick={() => confirm('Reset all demo data on this phone?') && resetDemo()}
-          className="flex h-12 w-full items-center justify-center rounded-xl text-zinc-600 underline"
-        >
-          Reset demo data
-        </button>
+        <Feedback />
       </main>
     </>
   )

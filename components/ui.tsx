@@ -14,13 +14,13 @@ import {
   ShieldCheck,
   Tag,
   UserRound,
-  UsersRound,
   Wallet,
   X,
 } from 'lucide-react'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState, type ReactNode } from 'react'
 import { useStore } from '@/lib/store'
+import Welcome from './welcome'
 
 export const btn =
   'flex h-14 w-full items-center justify-center rounded-xl bg-brand px-4 text-lg font-semibold text-white disabled:bg-zinc-300 disabled:text-zinc-500'
@@ -37,7 +37,6 @@ const ICONS = {
   calendar: CalendarDays,
   home: House,
   list: ReceiptText,
-  users: UsersRound,
   user: UserRound,
   pin: MapPin,
   check: Check,
@@ -60,17 +59,22 @@ export function Art({ src, size, className = '' }: { src: string; size: number; 
 const TABS = [
   { href: '/', label: 'Home', icon: 'home' },
   { href: '/orders', label: 'My orders', icon: 'list' },
-  { href: '/family', label: 'Family', icon: 'users' },
   { href: '/profile', label: 'Profile', icon: 'user' },
 ] as const
 
 export function Shell({ children }: { children: ReactNode }) {
-  const { simple } = useStore()
+  const { simple, ready, joined } = useStore()
   const path = usePathname()
-  const showNav = !simple && TABS.some((t) => t.href === path)
+  // The admin dashboard is a desktop page with its own sign-in: no phone frame, no resident signup.
+  if (path.startsWith('/admin')) return <>{children}</>
+  const frame = 'mx-auto min-h-dvh max-w-md bg-white'
+  const gated = !ready || !joined
+  const showNav = !gated && !simple && TABS.some((t) => t.href === path)
   return (
-    <div className={`mx-auto min-h-dvh max-w-md bg-white ${simple ? 'text-lg' : ''} ${showNav ? 'pb-20' : ''}`}>
-      {children}
+    <div className={`${frame} ${simple ? 'text-lg' : ''} ${showNav ? 'pb-20' : ''}`}>
+      {ready && !joined && <Welcome />}
+      {/* Hidden, not removed: Next needs the page segment rendered. */}
+      <div hidden={gated}>{children}</div>
       {showNav && (
         <nav className="fixed inset-x-0 bottom-0 z-20 mx-auto flex max-w-md border-t border-zinc-200 bg-white">
           {TABS.map((t) => (
@@ -189,16 +193,6 @@ export function Tile({ icon, label, href, onClick, disabled, big, badge, bg = 'b
   return href ? <Link href={href} className={cls}>{body}</Link> : <button onClick={onClick} className={cls}>{body}</button>
 }
 
-const AVATAR_BG = ['bg-teal-700', 'bg-violet-700', 'bg-rose-700', 'bg-amber-700', 'bg-sky-700']
-export function Avatar({ name, size = 'size-16' }: { name: string; size?: string }) {
-  const bg = AVATAR_BG[[...name].reduce((n, c) => n + c.charCodeAt(0), 0) % AVATAR_BG.length]
-  return (
-    <span className={`grid shrink-0 place-items-center rounded-full text-2xl font-semibold text-white ${size} ${bg}`}>
-      {(name.trim()[0] ?? '?').toUpperCase()}
-    </span>
-  )
-}
-
 export function RadioCard({ checked, onClick, title, sub }: { checked: boolean; onClick: () => void; title: string; sub?: string }) {
   return (
     <button
@@ -264,11 +258,8 @@ export function OrderingFor({ dark }: { dark?: boolean }) {
     <>
       <Icon d="pin" className="size-6 shrink-0" />
       <span className="min-w-0 flex-1">
-        <span className="block text-sm opacity-75">Ordering for</span>
-        <span className="block truncate font-semibold">
-          {selected.name}
-          {selected.relation && ` (${selected.relation})`} · {selected.address.label}
-        </span>
+        <span className="block text-sm opacity-75">Deliver to</span>
+        <span className="block truncate font-semibold">{selected.address.label}</span>
         <span className="block truncate text-sm opacity-75">{selected.address.text}</span>
       </span>
       {!simple && <Icon d="down" />}
@@ -281,7 +272,7 @@ export function OrderingFor({ dark }: { dark?: boolean }) {
       <button onClick={() => setOpen(true)} className={`flex w-full items-center gap-3 rounded-xl p-2 text-left ${dark ? 'active:bg-white/10' : 'active:bg-zinc-100'}`}>
         {body}
       </button>
-      <Sheet open={open} onClose={() => setOpen(false)} title="Who is this for?">
+      <Sheet open={open} onClose={() => setOpen(false)} title="Which address?">
         <div className="space-y-2">
           {targets.map((t) => (
             <button
@@ -292,12 +283,9 @@ export function OrderingFor({ dark }: { dark?: boolean }) {
               }}
               className={`flex w-full items-center gap-3 rounded-xl border-2 p-3 text-left ${t.address.id === selected.address.id ? 'border-brand bg-brand-light/40' : 'border-zinc-200'}`}
             >
-              <Avatar name={t.name} size="size-12" />
+              <Icon d="pin" className="size-6 shrink-0" />
               <span className="min-w-0 flex-1">
-                <span className="block font-semibold">
-                  {t.name}
-                  {t.relation && <span className="font-normal text-zinc-500"> · {t.relation}</span>}
-                </span>
+                <span className="block font-semibold">{t.address.label}</span>
                 <span className="block truncate text-sm text-zinc-600">{t.address.text}</span>
               </span>
             </button>
