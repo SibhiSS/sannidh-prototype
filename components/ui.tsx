@@ -171,6 +171,17 @@ export function Shell({ children }: { children: ReactNode }) {
   const { ready, joined } = useStore()
   const t = useT()
   const path = usePathname()
+  const router = useRouter()
+  const taps = useRef<number[]>([])
+  // Hidden way in for the team: tap the Profile tab 10 times within 5 seconds.
+  const profileTap = (e: { preventDefault: () => void }) => {
+    const now = Date.now()
+    taps.current = [...taps.current.filter((x) => now - x < 5000), now]
+    if (taps.current.length < 10) return
+    taps.current = []
+    e.preventDefault()
+    router.push('/admin')
+  }
   // The admin dashboard is a desktop page with its own sign-in: no phone frame, no resident signup.
   if (path.startsWith('/admin')) return <>{children}</>
   const gated = !ready || !joined
@@ -188,6 +199,7 @@ export function Shell({ children }: { children: ReactNode }) {
               <Link
                 key={tab.href}
                 href={tab.href}
+                onClick={tab.href === '/profile' ? profileTap : undefined}
                 aria-current={path === tab.href ? 'page' : undefined}
                 className={`relative flex flex-1 flex-col items-center justify-center gap-1 text-center text-meta leading-tight ${path === tab.href ? 'font-extrabold text-ink' : 'font-semibold text-muted'}`}
               >

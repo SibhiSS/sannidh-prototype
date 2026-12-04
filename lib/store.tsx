@@ -143,9 +143,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   // True only when the team can see the request as cancelled. An unsent one is sent first, so the record is kept.
   const cancel = async (o: Order) => {
-    if (!db || (!o.saved && !(await saveOrder(o, data)))) return false
+    const d = db
+    if (!d || (!o.saved && !(await saveOrder(o, data)))) return false
+    const call = () => d.rpc('cancel_order', { order_id: o.id }).abortSignal(timeout())
     try {
-      const { data: status, error } = await db.rpc('cancel_order', { order_id: o.id }).abortSignal(timeout())
+      let { data: status, error } = await call()
+      // No row: the database lost it (test orders cleared), though the phone saved it. Store it again, then cancel.
+      if (!error && !status && (await saveOrder(o, data))) ({ data: status, error } = await call())
       if (error || !status) return false
       setData((d) => ({ ...d, orders: d.orders.map((x) => (x.id === o.id ? { ...x, saved: true, status: status as Status } : x)) }))
       return status === 'cancelled'

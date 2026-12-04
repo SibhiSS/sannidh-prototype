@@ -1,5 +1,7 @@
 'use client'
-import { useState } from 'react'
+import Link from 'next/link'
+import { useEffect, useState } from 'react'
+import { db } from '@/lib/db'
 import { cleanPhone } from '@/lib/format'
 import { newId, useStore, useT, type Address } from '@/lib/store'
 import Feedback from '@/components/feedback'
@@ -121,6 +123,7 @@ export default function Profile() {
           </section>
         )}
         <Feedback />
+        <AdminLink />
       </main>
       {removing && (
         <Sheet open onClose={() => setRemoving(null)} title={t('Remove this address?')}>
@@ -136,5 +139,24 @@ export default function Profile() {
         </Sheet>
       )}
     </>
+  )
+}
+
+// Shown only on a phone where a team member has signed in at /admin and is listed in `admins`.
+function AdminLink() {
+  const [admin, setAdmin] = useState(false)
+  useEffect(() => {
+    db?.auth.getSession().then(async ({ data }) => {
+      const id = data.session?.user.id
+      if (!id) return
+      const { data: row } = await db!.from('admins').select('user_id').eq('user_id', id).maybeSingle()
+      setAdmin(!!row)
+    })
+  }, [])
+  if (!admin) return null
+  return (
+    <Link href="/admin" className={btn}>
+      Admin dashboard
+    </Link>
   )
 }
