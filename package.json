@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --test lib/format.test.mjs lib/i18n.test.mjs"
+    "test": "node --test lib/format.test.mjs lib/i18n.test.mjs lib/rates.test.mjs"
   },
   "dependencies": {
     "@phosphor-icons/react": "2.1.10",

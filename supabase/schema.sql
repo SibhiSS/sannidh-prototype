@@ -84,3 +84,20 @@ as $$
 $$;
 revoke all on function public.cancel_order(text) from public;
 grant execute on function public.cancel_order(text) to anon, authenticated;
+
+-- Rates set in the admin dashboard. A missing row means the app uses its built-in price (lib/config.ts RATES).
+create table public.prices (
+  id text primary key,
+  price integer not null check (price >= 0 and price <= 1000000),
+  updated_at timestamptz not null default now()
+);
+alter table public.prices enable row level security;
+revoke all on public.prices from anon, authenticated;
+grant select on public.prices to anon, authenticated;
+grant insert (id, price, updated_at), update (price, updated_at) on public.prices to authenticated;
+create policy "anyone reads prices" on public.prices for select to anon, authenticated using (true);
+create policy "admin adds prices" on public.prices for insert to authenticated
+  with check (exists (select 1 from public.admins a where a.user_id = (select auth.uid())));
+create policy "admin changes prices" on public.prices for update to authenticated
+  using (exists (select 1 from public.admins a where a.user_id = (select auth.uid())))
+  with check (exists (select 1 from public.admins a where a.user_id = (select auth.uid())));

@@ -190,3 +190,20 @@ export const COMING_SOON: { group: string; items: SoonItem[] }[] = [
 
 export const serviceName = (key: string) => SERVICES.find((s) => s.key === key)?.name ?? key
 export const money = (n: number) => `₹${n.toLocaleString('en-IN')}`
+
+// Every rate the admin dashboard can change. Saved rates (Supabase `prices`) are applied over the built-in ones
+// above by applyRates, so screens keep reading GROCERY_ITEMS, BOOKABLE, etc. as before.
+export type Rate = { id: string; group: string; label: string; get: () => number; set: (n: number) => void }
+export const RATES: Rate[] = [
+  ...GROCERY_ITEMS.map((i) => ({ id: `grocery:${i.id}`, group: 'Groceries & vegetables', label: `${i.name} (${i.unit})`, get: () => i.price, set: (n: number) => { i.price = n } })),
+  ...PRICES.groceries.map((c) => ({ id: 'grocery-fee', group: 'Groceries & vegetables', label: c.label, get: () => c.amount, set: (n: number) => { c.amount = n } })),
+  ...REPAIR_TYPES.map((r) => ({ id: `repair:${r.key}`, group: 'Home repairs', label: `${r.name} visit charge`, get: () => r.visit, set: (n: number) => { r.visit = n } })),
+  ...VEHICLES.map((v) => ({ id: `ride:${v.key}`, group: 'Book a ride', label: `${v.key}, starting fare`, get: () => v.from, set: (n: number) => { v.from = n } })),
+  ...BOOKABLE.flatMap((s) => s.options.flatMap((o) => o.packs.map((p) => ({ id: `pack:${s.key}:${p.id}`, group: s.name, label: `${o.name} · ${p.name}`, get: () => p.price, set: (n: number) => { p.price = n } })))),
+]
+const BUILT_IN = Object.fromEntries(RATES.map((r) => [r.id, r.get()]))
+export const builtInRate = (id: string) => BUILT_IN[id]
+/** Puts saved rates in place; any rate without a saved value goes back to its built-in price. */
+export function applyRates(saved: Record<string, number>) {
+  for (const r of RATES) r.set(Number.isInteger(saved[r.id]) && saved[r.id] >= 0 ? saved[r.id] : BUILT_IN[r.id])
+}

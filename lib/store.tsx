@@ -1,6 +1,6 @@
 'use client'
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
-import type { Charge } from './config'
+import { applyRates, type Charge } from './config'
 import { db, savePerson, timeout, type Person } from './db'
 import { translate, type Lang } from './i18n'
 
@@ -24,6 +24,7 @@ export type Data = {
 }
 const EMPTY: Data = { joined: false, unsent: null, name: '', phone: '', addresses: [], selectedId: null, orders: [], simple: true, lang: 'en' }
 const KEY = 'sannidh-pilot-v1'
+const RATES_KEY = 'sannidh-rates' // last rates from the admin dashboard, so prices are right offline too
 
 type Who = { name: string; phone: string }
 
@@ -69,6 +70,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false)
   const [draft, setDraftState] = useState<Store['draft']>(null)
   const [repeat, setRepeat] = useState<Order | null>(null)
+  const [, setRatesLoaded] = useState(0) // bumped when fresh rates arrive, so every screen re-renders with them
   // The id belongs to the draft, not the Confirm screen: Next keeps screens alive between visits.
   const setDraft = useCallback((d: Draft | null) => setDraftState(d && { ...d, id: newId() }), [])
 
@@ -78,8 +80,18 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       // Read after mount, not in useState's initializer: pages are prerendered, so that would break hydration.
       // eslint-disable-next-line react-hooks/set-state-in-effect
       if (saved) setData({ ...EMPTY, ...JSON.parse(saved) })
+      applyRates(JSON.parse(localStorage.getItem(RATES_KEY) ?? '{}'))
     } catch {}
     setReady(true)
+    db?.from('prices').select('id, price').abortSignal(timeout()).then(({ data: rows }) => {
+      if (!rows) return
+      const rates = Object.fromEntries(rows.map((r) => [r.id, r.price]))
+      applyRates(rates)
+      try {
+        localStorage.setItem(RATES_KEY, JSON.stringify(rates))
+      } catch {}
+      setRatesLoaded((n) => n + 1)
+    })
   }, [])
   // Simple mode is a set of CSS tokens keyed on <html data-simple> (app/globals.css).
   useEffect(() => {

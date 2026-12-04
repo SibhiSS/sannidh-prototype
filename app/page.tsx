@@ -17,8 +17,8 @@ const EXTRA_WORDS: Record<string, string> = {
   health: 'doctor nurse physio physiotherapy bp sugar blood test vitals checkup medicine pharmacy',
 }
 
-// What the search box can open. Plain keyword match, no backend.
-const SHORTCUTS = [
+// What the search box can open. Plain keyword match, no backend. A function, so prices are the current rates.
+const shortcuts = () => [
   ...REPAIR_TYPES.map((r) => ({ label: r.name, sub: 'Home repairs · {p} visit', price: money(r.visit), href: `/repairs/${r.key}`, words: `${r.name} ${r.key} repair ${r.issues.join(' ')} plumber electrician carpenter` })),
   { label: 'Groceries & vegetables', sub: 'Delivered by 8 AM', price: '', href: '/groceries', words: `groceries vegetables grocery ${GROCERY_ITEMS.map((i) => i.name).join(' ')}` },
   { label: 'Book a ride', sub: 'Auto, Mini, Sedan, SUV', price: '', href: '/ride', words: 'ride auto cab taxi car sedan suv mini' },
@@ -34,7 +34,7 @@ function SearchBar() {
     const words = q.trim().toLowerCase().split(/\s+/).filter(Boolean)
     if (!words.length) return []
     // English words and the on-screen (possibly Tamil) name both match.
-    return SHORTCUTS.filter((s) => words.every((w) => `${s.words} ${t(s.label)}`.toLowerCase().includes(w)))
+    return shortcuts().filter((s) => words.every((w) => `${s.words} ${t(s.label)}`.toLowerCase().includes(w)))
   }, [q, t])
 
   return (
@@ -207,7 +207,7 @@ export default function Home() {
         <Link href="/repairs/plumbing" className="mx-4 mt-6 flex min-h-32 overflow-hidden rounded-card bg-accent text-black active:opacity-90 simple:hidden">
           <span className="flex flex-1 flex-col items-start justify-center p-4">
             <span className="text-section">{t('Plumber or electrician at your door')}</span>
-            <span className="mt-1 text-meta font-semibold">{t('Visit from {p}', { p: money(199) })}</span>
+            <span className="mt-1 text-meta font-semibold">{t('Visit from {p}', { p: money(Math.min(...REPAIR_TYPES.map((r) => r.visit))) })}</span>
             <span className="mt-3 inline-flex h-9 items-center gap-1 rounded-full bg-black px-4 text-meta font-bold text-white">
               {t('Book')} <Icon d="right" className="size-4" />
             </span>

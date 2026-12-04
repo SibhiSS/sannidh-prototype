@@ -2,7 +2,7 @@
 // Pages: network first, cached copy if offline, /offline as the last resort.
 // Static files and images: served from cache, refreshed in the background.
 // Bump VERSION to drop old caches after a deploy that changes this file.
-const VERSION = 'v8'
+const VERSION = 'v9'
 const PAGES = `sannidh-pages-${VERSION}`
 const ASSETS = `sannidh-assets-${VERSION}`
 const PRECACHE = ['/', '/offline', '/groceries', '/ride', '/orders', '/profile', '/confirm', '/done', '/book/cleaning', '/book/laundry', '/book/ac', '/book/pest', '/book/health', '/icons/icon-192.png', '/images/brand/wordmark.webp', '/images/brand/wordmark-mark.webp', '/images/brand/wordmark-text.webp', '/images/brand/mark.webp']
