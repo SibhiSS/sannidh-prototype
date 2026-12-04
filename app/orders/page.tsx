@@ -1,9 +1,10 @@
 'use client'
+import Image from 'next/image'
 import Link from 'next/link'
 import { useState } from 'react'
-import { CALL_NUMBER, serviceName } from '@/lib/config'
+import { CALL_NUMBER, serviceImage, serviceName } from '@/lib/config'
 import { useStore, useT, type Order, type Status } from '@/lib/store'
-import { Icon, Sheet, TabHeader, btn, btn2 } from '@/components/ui'
+import { Icon, Sheet, TabHeader, btn, btn2, card } from '@/components/ui'
 
 const STATUS: Record<Status, string> = { sent: 'Request sent', confirmed: 'Confirmed', done: 'Done', cancelled: 'Cancelled' }
 const STATUS_CLS: Record<Status, string> = {
@@ -26,6 +27,27 @@ export default function Orders() {
     setOpenId(id)
     setStep('view')
   }
+  // Still on its way (or not sent yet) first; finished and cancelled ones below.
+  const active = orders.filter((o) => !o.saved || o.status === 'sent' || o.status === 'confirmed')
+  const past = orders.filter((o) => !active.includes(o))
+  const row = (o: Order) => (
+    <li key={o.id}>
+      <button onClick={() => show(o.id)} className="flex w-full items-center gap-3 py-3 text-left active:bg-tile">
+        <span className="relative size-14 shrink-0 overflow-hidden rounded-btn bg-tile">
+          <Image src={serviceImage(o.service)} alt="" fill sizes="56px" className="object-contain p-1" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-card">{t(o.title)}</span>
+          <span className="block text-meta text-muted">
+            {/* dates only after mount: server and phone time zones can differ */}
+            {ready && `${date(o.createdAt)} · `}{t(o.address.label)}
+          </span>
+          <span className={`mt-1 inline-block rounded-full px-3 py-1 text-chip font-bold ${o.saved ? STATUS_CLS[o.status] : 'bg-tile text-danger'}`}>{label(o)}</span>
+        </span>
+        <Icon d="right" className="size-5 shrink-0 text-muted" />
+      </button>
+    </li>
+  )
   const doCancel = async (o: Order) => {
     setStep('busy')
     setStep((await cancel(o)) ? 'view' : 'failed')
@@ -36,37 +58,40 @@ export default function Orders() {
       <TabHeader title={t('My orders')} />
       <main className="px-4 pb-6">
         {orders.length === 0 ? (
-          <p className="rounded-2xl bg-tile p-6 text-center text-muted">{t('No orders yet.')}</p>
+          <div className="flex flex-col items-center rounded-card bg-tile px-6 py-10 text-center">
+            <Icon d="list" className="size-10 text-muted" />
+            <p className="mt-3 mb-5 text-label text-muted">{t('No orders yet.')}</p>
+            <Link href="/" className={btn}>
+              {t('Book a service')}
+            </Link>
+          </div>
         ) : (
-          <ul className="divide-y divide-line">
-            {orders.map((o) => (
-              <li key={o.id}>
-                <button onClick={() => show(o.id)} className="flex w-full items-center gap-3 py-4 text-left">
-                  <span className="min-w-0 flex-1">
-                    <span className="block font-semibold">{t(o.title)}</span>
-                    <span className="block text-sm text-muted">
-                      {/* dates only after mount: server and phone time zones can differ */}
-                      {ready && `${date(o.createdAt)} · `}{t(o.address.label)}
-                    </span>
-                    <span className={`mt-1 inline-block rounded-full px-3 py-1 text-sm font-semibold ${o.saved ? STATUS_CLS[o.status] : 'bg-tile text-danger'}`}>{label(o)}</span>
-                  </span>
-                  <Icon d="right" className="size-5 shrink-0 text-muted" />
-                </button>
-              </li>
-            ))}
-          </ul>
+          <>
+            {active.length > 0 && (
+              <section>
+                <h2 className="mt-2 text-section">{t('Active')}</h2>
+                <ul className="divide-y divide-line">{active.map(row)}</ul>
+              </section>
+            )}
+            {past.length > 0 && (
+              <section className="mt-6">
+                <h2 className="text-section">{t('Earlier')}</h2>
+                <ul className="divide-y divide-line">{past.map(row)}</ul>
+              </section>
+            )}
+          </>
         )}
       </main>
 
       {open && (
         <Sheet open onClose={() => show(null)} title={label(open)}>
-          <p className="-mt-3 mb-4 text-muted">
-            {t(serviceName(open.service))} · {t(open.title)}
+          <p className="-mt-3 mb-4 text-meta text-muted">
+            {serviceName(open.service) === open.title ? t(open.title) : `${t(serviceName(open.service))} · ${t(open.title)}`}
           </p>
-          <dl className="divide-y divide-line rounded-2xl border-2 border-line">
+          <dl className={`divide-y divide-line ${card}`}>
             {[['Address', `${t(open.address.label)}, ${open.address.text}`], ...Object.entries(open.details), ['Placed', date(open.createdAt)]].map(([k, v]) => (
               <div key={k} className="flex justify-between gap-4 p-4">
-                <dt className="text-muted">{t(k)}</dt>
+                <dt className="shrink-0 text-muted">{t(k)}</dt>
                 {/* what the resident typed is shown as typed */}
                 <dd className="text-right font-semibold">{['Address', 'Note', 'Drop', 'Placed'].includes(k) ? v : t(v)}</dd>
               </div>

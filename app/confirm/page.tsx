@@ -1,10 +1,11 @@
 'use client'
+import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
-import { PRICES, money, serviceName } from '@/lib/config'
+import { PRICES, money, serviceImage, serviceName } from '@/lib/config'
 import { saveOrder, useStore, useT, type Order } from '@/lib/store'
-import { Icon, OrderingFor, Screen, btn } from '@/components/ui'
+import { Icon, OrderingFor, Screen, btn, card } from '@/components/ui'
 
 export default function Confirm() {
   const { draft, selected, name, phone, addOrder } = useStore()
@@ -15,7 +16,10 @@ export default function Confirm() {
   if (!draft)
     return (
       <Screen title={t('Confirm request')}>
-        <p className="text-muted">{t('Nothing to confirm yet.')}</p>
+        <div className="flex flex-col items-center rounded-card bg-tile px-6 py-10 text-center">
+          <Icon d="list" className="size-10 text-muted" />
+          <p className="mt-3 text-label text-muted">{t('Nothing to confirm yet.')}</p>
+        </div>
         <Link href="/" className={`${btn} mt-4`}>{t('Go home')}</Link>
       </Screen>
     )
@@ -49,35 +53,42 @@ export default function Confirm() {
         </>
       }
     >
-      <p className="text-muted">{t(serviceName(draft.service))}</p>
-      <h2 className="text-2xl font-bold">{t(draft.title)}</h2>
+      <div className="flex items-center gap-4">
+        <span className="relative size-16 shrink-0 overflow-hidden rounded-card bg-tile">
+          <Image src={serviceImage(draft.service)} alt="" fill sizes="64px" className="object-contain p-1.5" />
+        </span>
+        <span className="min-w-0">
+          {serviceName(draft.service) !== draft.title && <span className="block text-meta text-muted">{t(serviceName(draft.service))}</span>}
+          <span className="block text-display">{t(draft.title)}</span>
+        </span>
+      </div>
 
-      <dl className="mt-4 divide-y divide-line rounded-2xl border-2 border-line">
+      <dl className={`mt-5 divide-y divide-line ${card}`}>
         {Object.entries(draft.details).map(([k, v]) => (
           <div key={k} className="flex justify-between gap-4 p-4">
-            <dt className="text-muted">{t(k)}</dt>
+            <dt className="shrink-0 text-muted">{t(k)}</dt>
             <dd className="text-right font-semibold">{k === 'Note' || k === 'Drop' ? v : t(v)}</dd>
           </div>
         ))}
       </dl>
 
       {bill.length > 0 && (
-        <section className="mt-6 rounded-2xl border-2 border-line p-4">
-          <h3 className="mb-2 text-lg font-bold">{t('Bill details')}</h3>
+        <section className={`mt-4 p-4 ${card}`}>
+          <h3 className="mb-2 text-card">{t('Bill details')}</h3>
           {bill.map((c) => (
             <div key={c.label} className="flex justify-between gap-4 py-1">
               <span className="text-muted">{t(c.label)}</span>
               <span>{money(c.amount)}</span>
             </div>
           ))}
-          <div className="mt-2 flex justify-between border-t border-line pt-3 text-lg font-bold">
+          <div className="mt-2 flex justify-between border-t-2 border-dashed border-line pt-3 text-card font-extrabold">
             <span>{t('To pay')}</span>
             <span>{money(total)}</span>
           </div>
         </section>
       )}
 
-      <p className="mt-4 flex items-center gap-2 rounded-xl bg-tile p-4 text-muted">
+      <p className="mt-4 flex items-center gap-2 rounded-card bg-tile p-4 text-meta text-muted">
         <Icon d="wallet" className="size-5 shrink-0" /> {t('Pay after the service, by cash or UPI')}
       </p>
     </Screen>

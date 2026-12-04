@@ -3,7 +3,7 @@ import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { CALL_NUMBER, VEHICLES, money } from '@/lib/config'
 import { useRepeat, useStore, useT } from '@/lib/store'
-import { Photo, Icon, Screen, btn, input } from '@/components/ui'
+import { Photo, Icon, Screen, btn } from '@/components/ui'
 import { SlotPicker, slotReady, slotText, type SlotValue } from '@/components/slots'
 
 export default function Ride() {
@@ -40,60 +40,81 @@ export default function Ride() {
         </button>
       }
     >
-      <div className="flex gap-3">
-        <span className="mt-1.5 size-3 shrink-0 rounded-full bg-primary" />
-        <div className="min-w-0">
-          <p className="text-sm text-muted">{t('Pickup')}{selected ? ` · ${selected.name}` : ''}</p>
-          <p className="truncate font-semibold">{selected ? `${t(selected.address.label)} · ${selected.address.text}` : t('Add your address on the next screen')}</p>
+      <div className="rounded-card bg-tile p-3">
+        <div className="flex items-center gap-3 px-1 pb-3">
+          <span className="grid size-6 shrink-0 place-items-center" aria-hidden>
+            <span className="size-3 rounded-full bg-ink" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-meta text-muted">{t('Pickup')}{selected ? ` · ${selected.name}` : ''}</p>
+            <p className="truncate text-card">{selected ? `${t(selected.address.label)} · ${selected.address.text}` : t('Add your address on the next screen')}</p>
+          </div>
         </div>
+        <label className="flex h-14 items-center gap-3 rounded-btn bg-bg px-3 shadow-hair focus-within:ring-2 focus-within:ring-ink">
+          <span className="grid size-6 shrink-0 place-items-center" aria-hidden>
+            <span className="size-3 bg-accent" />
+          </span>
+          <input
+            className="h-full min-w-0 flex-1 bg-transparent text-base text-ink placeholder:text-muted focus:outline-none"
+            aria-label={t('Where to?')}
+            placeholder={t('Where to?')}
+            maxLength={500}
+            value={drop}
+            onChange={(e) => setDrop(e.target.value)}
+          />
+        </label>
       </div>
-
-      <label className="mt-4 block">
-        <span className="mb-1 block font-semibold">{t('Where to?')}</span>
-        <input className={`${input} h-14`} maxLength={500} value={drop} onChange={(e) => setDrop(e.target.value)} />
-      </label>
 
       {places.length > 0 && (
-        <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto">
+        <ul className="mt-2">
           {places.map((p) => (
-            <button
-              key={p.address.id}
-              onClick={() => setDrop(`${p.address.label}, ${p.address.text}`)}
-              className="flex h-12 shrink-0 items-center gap-2 rounded-full border-2 border-line px-4 font-medium"
-            >
-              <Icon d="pin" className="size-4" /> {t(p.address.label)}
-            </button>
+            <li key={p.address.id}>
+              <button onClick={() => setDrop(`${p.address.label}, ${p.address.text}`)} className="flex min-h-14 w-full items-center gap-3 border-b-hair border-line py-2 text-left active:bg-tile">
+                <span className="grid size-10 shrink-0 place-items-center rounded-full bg-tile">
+                  <Icon d="pin" className="size-5" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block text-card">{t(p.address.label)}</span>
+                  <span className="block truncate text-meta text-muted">{p.address.text}</span>
+                </span>
+              </button>
+            </li>
           ))}
-        </div>
+        </ul>
       )}
 
-      <h2 className="mt-6 mb-3 text-lg font-semibold">{t('Choose a ride')}</h2>
-      <div role="radiogroup" className="space-y-3">
-        {VEHICLES.map((v) => (
-          <button
-            key={v.key}
-            role="radio"
-            aria-checked={vehicle.key === v.key}
-            onClick={() => setVehicle(v)}
-            className={`flex w-full items-center gap-3 rounded-2xl p-2.5 text-left ${vehicle.key === v.key ? 'border-primary bg-primary-tint ring-2 ring-primary' : 'border-line'} border-2`}
-          >
-            <Photo src={v.photo} className="h-20 w-24 rounded-xl" sizes="96px" />
-            <span className="min-w-0 flex-1">
-              <span className="block text-xl font-bold">
-                {t(v.key)} <span className="text-sm font-normal text-muted">· {t('{n} seats', { n: v.seats })}</span>
+      <h2 className="mt-6 mb-2 text-section">{t('Choose a ride')}</h2>
+      <div role="radiogroup" className="space-y-2">
+        {VEHICLES.map((v) => {
+          const on = vehicle.key === v.key
+          return (
+            <button
+              key={v.key}
+              role="radio"
+              aria-checked={on}
+              onClick={() => setVehicle(v)}
+              className={`flex w-full items-center gap-3 rounded-card border-2 p-2 text-left ${on ? 'border-ink bg-tile' : 'border-transparent'}`}
+            >
+              <Photo src={v.photo} className="h-14 w-18 rounded-btn" sizes="72px" />
+              <span className="min-w-0 flex-1">
+                <span className="flex items-baseline justify-between gap-2">
+                  <span className="text-card">{t(v.key)}</span>
+                  <span className="text-card font-extrabold whitespace-nowrap">{t('From {p}', { p: money(v.from) })}</span>
+                </span>
+                <span className="block text-meta text-muted">
+                  {t('{n} seats', { n: v.seats })} · {t(v.note)}
+                </span>
               </span>
-              <span className="block text-sm text-muted">{t(v.note)}</span>
-              <span className="block text-lg font-bold">{t('From {p}', { p: money(v.from) })}</span>
-            </span>
-          </button>
-        ))}
+            </button>
+          )
+        })}
       </div>
-      <p className="mt-4 flex items-center gap-2 text-muted">
+      <p className="mt-4 flex items-center gap-2 rounded-card bg-tile p-4 text-meta text-muted">
         <Icon d="wallet" className="size-5 shrink-0" /> {t('Pay the driver by cash or UPI')}
       </p>
 
       <SlotPicker title={t('When do you need the ride?')} value={slot} onChange={setSlot} />
-      <a href={`tel:${CALL_NUMBER}`} className="mt-3 flex min-h-12 items-center justify-center gap-2 text-center font-bold text-primary underline">
+      <a href={`tel:${CALL_NUMBER}`} className="mt-3 flex min-h-12 items-center justify-center gap-2 text-center font-bold text-ink underline">
         <Icon d="phone" className="size-5 shrink-0" /> {t('Need another time? Call us')}
       </a>
     </Screen>

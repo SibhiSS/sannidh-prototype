@@ -159,6 +159,11 @@ export const TA: Record<string, string> = {
   'ADD': 'சேர்',
   'Add': 'சேர்',
   'View cart': 'கூடையைப் பார்',
+  'Review order': 'ஆர்டரைப் பார்',
+  'Active': 'நடப்பில் உள்ளவை',
+  'Earlier': 'முந்தையவை',
+  'Book a service': 'ஒரு சேவையைப் பதிவு செய்யவும்',
+  'Cancel': 'ரத்து',
   'Less {name}': '{name} குறைக்க',
   'More {name}': '{name} கூட்ட',
 

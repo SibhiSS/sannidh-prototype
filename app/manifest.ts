@@ -12,8 +12,8 @@ export default function manifest(): MetadataRoute.Manifest {
     scope: '/',
     display: 'standalone',
     orientation: 'portrait',
-    background_color: '#ffffff',
-    theme_color: '#115e59',
+    background_color: '#000000', // matches the launch splash, so there is no white flash
+    theme_color: '#000000',
     lang: 'en-IN',
     categories: ['lifestyle', 'shopping'],
     icons: [

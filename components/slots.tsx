@@ -1,6 +1,7 @@
 'use client'
 import { useEffect, useState } from 'react'
 import { useT } from '@/lib/store'
+import { option } from './ui'
 
 // When the team should arrive: "as soon as possible" or one of the next three days with a 2-hour slot.
 // Dates are worked out after mount, because the page is prerendered on a server in another time zone.
@@ -50,11 +51,11 @@ export function SlotPicker({ value, onChange, title }: { value: SlotValue | null
         role="radio"
         aria-checked={value?.kind === 'asap'}
         onClick={() => onChange({ kind: 'asap' })}
-        className={`flex min-h-14 w-full items-center justify-between rounded-card border px-4 text-left text-base font-bold ${value?.kind === 'asap' ? 'border-primary bg-primary-tint' : 'border-line'}`}
+        className={`flex min-h-12 w-full items-center justify-between px-4 text-label font-bold ${option(value?.kind === 'asap')}`}
       >
         {t('As soon as possible')}
-        <span className={`grid size-5 place-items-center rounded-full border-2 ${value?.kind === 'asap' ? 'border-primary' : 'border-line'}`}>
-          {value?.kind === 'asap' && <span className="size-2.5 rounded-full bg-primary" />}
+        <span className={`grid size-6 place-items-center rounded-full border-2 ${value?.kind === 'asap' ? 'border-primary' : 'border-field'}`}>
+          {value?.kind === 'asap' && <span className="size-3 rounded-full bg-primary" />}
         </span>
       </button>
 
@@ -71,7 +72,7 @@ export function SlotPicker({ value, onChange, title }: { value: SlotValue | null
                   key={d.text}
                   aria-pressed={on}
                   onClick={() => onChange({ kind: 'slot', day: d.text, slot: '' })}
-                  className={`flex min-h-14 flex-col items-center justify-center rounded-card border text-center ${on ? 'border-primary bg-primary text-white' : 'border-line'}`}
+                  className={`flex min-h-14 flex-col items-center justify-center rounded-card border-2 text-center ${on ? 'border-primary bg-primary text-white' : 'border-line'}`}
                 >
                   <span className="text-meta font-semibold opacity-80">{t(d.week)}</span>
                   <span className="text-card">
@@ -89,7 +90,7 @@ export function SlotPicker({ value, onChange, title }: { value: SlotValue | null
                   key={label}
                   aria-pressed={on}
                   onClick={() => onChange({ kind: 'slot', day: day.text, slot: label })}
-                  className={`min-h-12 rounded-card border px-2 text-base font-semibold ${on ? 'border-primary bg-primary-tint text-primary' : 'border-line'}`}
+                  className={`flex min-h-12 items-center justify-center px-2 text-base font-semibold ${option(on)} ${on ? 'text-primary!' : ''}`}
                 >
                   {t(label)}
                 </button>

@@ -4,9 +4,10 @@ import { useState } from 'react'
 import { GROCERY_CUTOFF, GROCERY_ITEMS, money } from '@/lib/config'
 import { repeatQty } from '@/lib/format'
 import { useRepeat, useStore, useT } from '@/lib/store'
-import { Icon, Photo, Screen, addBtn } from '@/components/ui'
+import { Icon, Photo, Screen, Stepper } from '@/components/ui'
 
 const CATEGORIES = [...new Set(GROCERY_ITEMS.map((i) => i.category))]
+const anchor = (c: string) => c.toLowerCase().replace(/W+/g, '-')
 
 export default function Groceries() {
   const { setDraft } = useStore()
@@ -29,36 +30,43 @@ export default function Groceries() {
   }
 
   return (
-    <Screen title={t('Groceries & vegetables')}>
-      <p className="flex items-center gap-3 rounded-card bg-primary-tint p-4 text-card text-ink">
-        <Icon d="sunrise" className="size-7 shrink-0 text-primary" /> {t(GROCERY_CUTOFF)}
+    <Screen
+      title={t('Groceries & vegetables')}
+      bar={
+        <nav className="no-scrollbar flex gap-2 overflow-x-auto px-4 pt-1 pb-3">
+          {CATEGORIES.map((c) => (
+            // A button, not a #link: links add history entries, so Back would only scroll up.
+            <button
+              key={c}
+              onClick={() => document.getElementById(anchor(c))?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
+              className="flex h-10 shrink-0 items-center rounded-full bg-tile px-4 text-meta font-semibold whitespace-nowrap active:bg-line"
+            >
+              {t(c)}
+            </button>
+          ))}
+        </nav>
+      }
+    >
+      <p className="flex items-center gap-3 rounded-card bg-primary-tint p-3 text-label font-semibold text-ink">
+        <span className="grid size-10 shrink-0 place-items-center rounded-full bg-accent text-black">
+          <Icon d="sunrise" className="size-5" />
+        </span>
+        {t(GROCERY_CUTOFF)}
       </p>
       <div className="pb-28">
         {CATEGORIES.map((c) => (
-          <section key={c} className="mt-6">
-            <h2 className="text-lg font-bold">{t(c)}</h2>
-            <ul className="divide-y divide-line">
+          <section key={c} id={anchor(c)} className="mt-6 scroll-mt-40">
+            <h2 className="mb-3 text-section">{t(c)}</h2>
+            <ul className="grid grid-cols-3 gap-2 simple:grid-cols-2">
               {GROCERY_ITEMS.filter((i) => i.category === c).map((i) => {
                 const n = qty[i.id] ?? 0
                 return (
-                  <li key={i.id} className="flex flex-wrap items-center gap-3 py-3">
-                    <Photo src={i.photo} className="size-16 rounded-2xl" sizes="64px" />
-                    <div className="min-w-28 flex-1">
-                      <p className="font-semibold">{t(i.name)}</p>
-                      <p className="text-sm text-muted">{t(i.unit)}</p>
-                      <p className="font-semibold">{money(i.price)}</p>
-                    </div>
-                    {n === 0 ? (
-                      <button onClick={() => set(i.id, 1)} className={`${addBtn} ml-auto h-12 w-32`}>
-                        {t('ADD')}
-                      </button>
-                    ) : (
-                      <div className="ml-auto flex h-12 w-32 items-center justify-between rounded-btn bg-primary font-bold text-white">
-                        <button aria-label={t('Less {name}', { name: t(i.name) })} onClick={() => set(i.id, n - 1)} className="size-12 text-2xl">−</button>
-                        <span className="font-semibold" aria-live="polite">{n}</span>
-                        <button aria-label={t('More {name}', { name: t(i.name) })} onClick={() => set(i.id, n + 1)} className="size-12 text-2xl">+</button>
-                      </div>
-                    )}
+                  <li key={i.id} className={`flex flex-col rounded-card border-2 p-1.5 ${n ? 'border-primary' : 'border-line'}`}>
+                    <Photo src={i.photo} className="aspect-square w-full rounded-btn simple:aspect-[4/3]" sizes="(max-width: 448px) 45vw, 200px" />
+                    <p className="mt-2 line-clamp-2 min-h-[2lh] px-1 text-label font-bold">{t(i.name)}</p>
+                    <p className="px-1 text-meta text-muted">{t(i.unit)}</p>
+                    <p className="mt-1 px-1 text-card font-extrabold">{money(i.price)}</p>
+                    <Stepper n={n} name={t(i.name)} onChange={(v) => set(i.id, v)} className="mt-2 w-full!" />
                   </li>
                 )
               })}
@@ -69,13 +77,15 @@ export default function Groceries() {
       {count > 0 && (
         <button
           onClick={next}
-          className="fixed inset-x-0 bottom-[calc(24px+env(safe-area-inset-bottom))] z-20 mx-auto flex h-16 w-[calc(100%-2rem)] max-w-[calc(28rem-2rem)] items-center justify-between rounded-2xl bg-primary px-5 text-white shadow-hair"
+          className="fixed inset-x-0 bottom-[calc(16px+env(safe-area-inset-bottom))] z-20 mx-auto flex min-h-14 w-[calc(100%-2rem)] max-w-[calc(28rem-2rem)] items-center justify-between gap-3 rounded-card bg-primary px-5 py-2 text-white shadow-lg"
         >
-          <span className="text-left">
-            <span className="block text-sm opacity-90">{t(count === 1 ? '{n} item' : '{n} items', { n: count })}</span>
-            <span className="block text-lg font-bold">{money(subtotal)}</span>
+          <span className="shrink-0 text-left">
+            <span className="block text-meta whitespace-nowrap opacity-90">{t(count === 1 ? '{n} item' : '{n} items', { n: count })}</span>
+            <span className="block text-card">{money(subtotal)}</span>
           </span>
-          <span className="text-lg font-bold">{t('View cart')} →</span>
+          <span className="flex min-w-0 items-center gap-1 text-right text-card">
+            {t('Review order')} <Icon d="right" className="size-5" />
+          </span>
         </button>
       )}
     </Screen>

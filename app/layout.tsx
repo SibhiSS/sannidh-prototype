@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Plus_Jakarta_Sans } from "next/font/google";
+import { Noto_Sans_Tamil, Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/lib/store";
 import { Shell } from "@/components/ui";
@@ -12,6 +12,8 @@ const jakarta = Plus_Jakarta_Sans({
   weight: ["400", "600", "700", "800"],
   display: "swap",
 });
+// Tamil letters only (variable weight), used after Jakarta in --font-sans.
+const tamil = Noto_Sans_Tamil({ variable: "--font-tamil", subsets: ["tamil"], display: "swap" });
 
 export const metadata: Metadata = {
   title: APP_NAME,
@@ -24,12 +26,12 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#115e59",
+  themeColor: "#000000",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={jakarta.variable} data-simple="">
+    <html lang="en" className={`${jakarta.variable} ${tamil.variable}`} data-simple="">
       <body className="bg-tile font-sans">
         <PwaRegister />
         <StoreProvider>

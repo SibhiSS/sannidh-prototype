@@ -1,10 +1,11 @@
 'use client'
+import Image from 'next/image'
 import { useRouter } from 'next/navigation'
 import { useState } from 'react'
 import { BOOKABLE, money } from '@/lib/config'
 import { repeatQty } from '@/lib/format'
 import { useRepeat, useStore, useT } from '@/lib/store'
-import { Icon, Photo, Screen, btn, input } from '@/components/ui'
+import { Icon, Photo, Screen, Stepper, btn, input } from '@/components/ui'
 import { SlotPicker, slotReady, slotText, type SlotValue } from '@/components/slots'
 
 // Booking screen for cleaning, laundry, AC service and pest control:
@@ -70,25 +71,28 @@ export default function BookForm({ serviceKey }: { serviceKey: string }) {
         </>
       }
     >
-      <p className="flex gap-3 rounded-card bg-primary-tint p-4 text-meta text-ink">
-        <Icon d="shield" className="size-5 shrink-0 text-primary" />
+      <div className="relative -mx-4 -mt-4 aspect-[16/9] bg-tile">
+        <Image src={s.options[0].image} alt="" fill preload sizes="(max-width: 448px) 100vw, 448px" className="object-cover" />
+      </div>
+      <p className="relative z-[1] -mt-6 flex gap-3 rounded-card bg-bg p-4 text-meta text-ink shadow-md">
+        <Icon d="shield" className="size-5 shrink-0" />
         {t(s.intro)}
       </p>
 
       <h2 className="mt-6 mb-3 text-section">{t('Select a service')}</h2>
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-3 gap-x-3 gap-y-4">
         {s.options.map((o) => {
           const on = o.key === optKey
           const added = o.packs.reduce((n, p) => n + (qty[p.id] ?? 0), 0)
           return (
             <button key={o.key} aria-pressed={on} onClick={() => setOptKey(o.key)} className="text-left">
-              <span className={`relative block rounded-card p-0.5 ${on ? 'ring-2 ring-primary' : ''}`}>
-                <Photo src={o.image} className="aspect-[4/3] w-full rounded-card" sizes="(max-width: 448px) 45vw, 200px" />
+              <span className={`relative block rounded-card p-0.5 ${on ? 'ring-2 ring-ink' : 'ring-1 ring-line'}`}>
+                <Photo src={o.image} className="aspect-square w-full rounded-[14px]" sizes="(max-width: 448px) 45vw, 200px" />
                 {added > 0 && (
-                  <span className="absolute top-2 right-2 grid size-7 place-items-center rounded-full bg-primary text-chip font-extrabold text-white">{added}</span>
+                  <span className="absolute top-2 right-2 grid size-7 place-items-center rounded-full bg-accent text-chip font-extrabold text-black">{added}</span>
                 )}
               </span>
-              <span className={`mt-2 block text-label ${on ? 'font-bold text-primary' : 'font-semibold'}`}>{t(o.name)}</span>
+              <span className={`mt-2 block text-label ${on ? 'font-extrabold' : 'font-semibold'}`}>{t(o.name)}</span>
               <span className="block text-meta text-muted">{t('From {p}', { p: money(Math.min(...o.packs.map((p) => p.price))) })}</span>
             </button>
           )
@@ -119,26 +123,7 @@ export default function BookForm({ serviceKey }: { serviceKey: string }) {
               </div>
               <div className="ml-auto flex w-32 shrink-0 flex-col items-center">
                 <Photo src={opt.image} className="h-24 w-32 rounded-card" sizes="128px" />
-                {n === 0 ? (
-                  <button
-                    onClick={() => set(p.id, 1)}
-                    className="relative z-[1] -mt-5 flex h-12 w-32 items-center justify-center rounded-btn border-2 border-primary bg-bg text-meta font-extrabold tracking-wide text-primary uppercase"
-                  >
-                    {t('Add')}
-                  </button>
-                ) : (
-                  <div className="relative z-[1] -mt-5 flex h-12 w-32 items-center justify-between rounded-btn bg-primary text-white">
-                    <button aria-label={t('Less {name}', { name: t(p.name) })} onClick={() => set(p.id, n - 1)} className="grid size-12 place-items-center">
-                      <Icon d="minus" className="size-5" />
-                    </button>
-                    <span className="text-card" aria-live="polite">
-                      {n}
-                    </span>
-                    <button aria-label={t('More {name}', { name: t(p.name) })} onClick={() => set(p.id, n + 1)} className="grid size-12 place-items-center">
-                      <Icon d="plus" className="size-5" />
-                    </button>
-                  </div>
-                )}
+                <Stepper n={n} name={t(p.name)} onChange={(v) => set(p.id, v)} className="relative z-[1] -mt-5 shadow-sm" />
               </div>
             </li>
           )
@@ -151,7 +136,7 @@ export default function BookForm({ serviceKey }: { serviceKey: string }) {
         <p className="mt-6 rounded-card bg-tile p-4 text-meta text-muted">{t('Please do not type medical details here. The team will call you to ask what they need to know.')}</p>
       ) : (
         <label className="mt-6 block">
-          <span className="mb-2 block text-sm font-semibold">
+          <span className="mb-2 block text-label font-semibold">
             {t('Anything we should know?')} <span className="font-normal text-muted">{t('(optional)')}</span>
           </span>
           <textarea rows={2} maxLength={500} className={input} value={note} onChange={(e) => setNote(e.target.value)} />

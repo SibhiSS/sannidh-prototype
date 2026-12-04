@@ -38,7 +38,7 @@ export default function Feedback() {
       <Sheet open={open} onClose={() => setOpen(false)} title={t('Your feedback')}>
         {state === 'sent' ? (
           <>
-            <p role="status" className="mb-4 text-lg">{t('Thank you. We have received it.')}</p>
+            <p role="status" className="mb-4 text-card">{t('Thank you. We have received it.')}</p>
             <button className={btn} onClick={() => setOpen(false)}>{t('Close')}</button>
           </>
         ) : (

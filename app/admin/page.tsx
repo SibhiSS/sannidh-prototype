@@ -27,8 +27,8 @@ type Loaded = { orders: OrderRow[]; people: Participant[]; notes: Note[] }
 const STATUS: Record<Status, string> = { sent: 'New', confirmed: 'Confirmed', done: 'Done', cancelled: 'Cancelled' }
 const when = (iso: string) => new Date(iso).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
 const total = (o: OrderRow) => o.bill.reduce((n, c) => n + c.amount, 0)
-const card = 'rounded-2xl border-2 border-zinc-200 bg-white p-4'
-const small = 'inline-flex h-11 items-center rounded-lg border-2 border-zinc-300 bg-white px-3 font-semibold'
+const card = 'rounded-card border-2 border-line bg-white p-4'
+const small = 'inline-flex h-11 items-center rounded-btn border-2 border-field bg-white px-3 font-semibold'
 
 function download(name: string, rows: Record<string, unknown>[]) {
   // The BOM makes Excel read Tamil and ₹ correctly.
@@ -158,12 +158,12 @@ function Dashboard({ userId }: { userId: string }) {
         <dl className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {stats.map(([k, v]) => (
             <div key={k} className={card}>
-              <dt className="text-sm text-zinc-600">{k}</dt>
+              <dt className="text-sm text-muted">{k}</dt>
               <dd className="text-3xl font-bold">{v}</dd>
             </div>
           ))}
         </dl>
-        {byService.length > 0 && <p className="mt-2 text-zinc-700">{byService.join(' · ')}</p>}
+        {byService.length > 0 && <p className="mt-2 text-muted">{byService.join(' · ')}</p>}
       </section>
 
       <section>
@@ -174,14 +174,14 @@ function Dashboard({ userId }: { userId: string }) {
             {Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
         </div>
-        {shown.length === 0 && <p className="text-zinc-600">No requests.</p>}
+        {shown.length === 0 && <p className="text-muted">No requests.</p>}
         <ul className="space-y-3">
           {shown.map((o) => (
             <li key={o.id} className={`${card} ${o.status === 'sent' ? 'border-amber-400!' : ''}`}>
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <p className="text-lg font-bold">{o.title} {total(o) > 0 && <span className="font-normal">· {money(total(o))}</span>}</p>
-                  <p className="text-sm text-zinc-500">{when(o.created_at)}</p>
+                  <p className="text-sm text-muted">{when(o.created_at)}</p>
                 </div>
                 <select aria-label={`Status of ${o.title} for ${o.resident_name}`} className={small} value={o.status} onChange={(e) => setStatus(o.id, e.target.value as Status)}>
                   {Object.entries(STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
@@ -189,7 +189,7 @@ function Dashboard({ userId }: { userId: string }) {
               </div>
               <p className="mt-2 font-semibold">{o.resident_name}</p>
               <p>{o.address_label}: {o.address_text}</p>
-              <ul className="my-2 text-zinc-700">
+              <ul className="my-2 text-muted">
                 {Object.entries(o.details).map(([k, v]) => <li key={k}>{k}: {v}</li>)}
               </ul>
               <Contact phone={o.phone} />
@@ -200,12 +200,12 @@ function Dashboard({ userId }: { userId: string }) {
 
       <section>
         <h2 className="mb-3 text-xl font-bold">Feedback</h2>
-        {notes.length === 0 && <p className="text-zinc-600">No feedback yet.</p>}
+        {notes.length === 0 && <p className="text-muted">No feedback yet.</p>}
         <ul className="space-y-3">
           {notes.map((n) => (
             <li key={n.id} className={card}>
               <p className="whitespace-pre-wrap">{n.message}</p>
-              <p className="my-2 text-sm text-zinc-500">{n.name} · {when(n.created_at)}</p>
+              <p className="my-2 text-sm text-muted">{n.name} · {when(n.created_at)}</p>
               <Contact phone={n.phone} />
             </li>
           ))}
@@ -214,13 +214,13 @@ function Dashboard({ userId }: { userId: string }) {
 
       <section>
         <h2 className="mb-3 text-xl font-bold">Residents</h2>
-        {people.length === 0 && <p className="text-zinc-600">Nobody has joined yet.</p>}
+        {people.length === 0 && <p className="text-muted">Nobody has joined yet.</p>}
         <ul className="space-y-3">
           {people.map((p) => (
             <li key={p.id} className={card}>
               <p className="font-semibold">{p.name}</p>
               <p>{p.address}</p>
-              <p className="my-2 text-sm text-zinc-500">Joined {when(p.consented_at)}</p>
+              <p className="my-2 text-sm text-muted">Joined {when(p.consented_at)}</p>
               <Contact phone={p.phone} />
             </li>
           ))}

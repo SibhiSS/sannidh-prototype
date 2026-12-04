@@ -44,19 +44,21 @@ import {
   X,
 } from '@phosphor-icons/react'
 import { usePathname, useRouter } from 'next/navigation'
-import { useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { APP_NAME } from '@/lib/config'
 import { useStore, useT, type Address } from '@/lib/store'
 import Welcome from './welcome'
 
 export const btn =
-  'flex min-h-14 w-full items-center justify-center rounded-btn bg-primary px-4 py-2 text-center text-base font-bold text-white disabled:bg-line disabled:text-muted simple:min-h-16 simple:text-lg'
+  'flex min-h-12 w-full items-center justify-center rounded-btn bg-primary px-4 py-2 text-center text-base font-bold text-white disabled:bg-line disabled:text-muted simple:min-h-14'
 export const btn2 =
-  'flex min-h-14 w-full items-center justify-center rounded-btn border-2 border-field bg-bg px-4 py-2 text-center text-base font-bold text-ink simple:min-h-16 simple:text-lg'
+  'flex min-h-12 w-full items-center justify-center rounded-btn border-2 border-field bg-bg px-4 py-2 text-center text-base font-bold text-ink simple:min-h-14'
 export const input =
   'w-full rounded-btn border-2 border-field bg-bg px-4 py-3 text-base text-ink focus:border-primary focus:outline-none'
-// Blinkit-style outlined action (ADD / BOOK).
-export const addBtn =
-  'inline-flex items-center justify-center rounded-btn border border-primary bg-primary-tint px-4 text-meta font-extrabold uppercase tracking-wide text-primary'
+// A bordered box (summaries, address cards), and a choice that is selected or not (radio-style buttons).
+export const card = 'rounded-card border-2 border-line'
+export const option = (on: boolean) =>
+  `rounded-card border-2 text-left ${on ? 'border-primary bg-primary-tint text-ink' : 'border-line bg-bg'}`
 
 // One icon set (Phosphor), one weight, everywhere.
 const ICONS = {
@@ -116,6 +118,49 @@ export function Photo({ src, className = '', sizes = '96px' }: { src: string; cl
   )
 }
 
+// Brand files are cut from the logo artwork (white and orange on black), so they sit on dark backgrounds only.
+const BRAND = '/images/brand/'
+export function Wordmark({ className = 'h-6 w-auto' }: { className?: string }) {
+  return <Image src={BRAND + 'wordmark.webp'} alt={APP_NAME} width={720} height={116} unoptimized className={className} />
+}
+
+// Launch splash. Plain CSS keyframes (app/globals.css), so it plays from the server HTML and never replays on client navigation.
+function Splash() {
+  return (
+    <div aria-hidden className="splash fixed inset-0 z-50 grid place-items-center bg-black">
+      <div className="splash-logo relative w-[min(76vw,320px)]">
+        <Image src={BRAND + 'wordmark-mark.webp'} alt="" width={720} height={116} unoptimized preload className="splash-mark h-auto w-full" />
+        <Image src={BRAND + 'wordmark-text.webp'} alt="" width={720} height={116} unoptimized preload className="splash-text absolute inset-0 h-auto w-full" />
+      </div>
+    </div>
+  )
+}
+
+// Add button that turns into − n + once added. Same control for packages and grocery items.
+export function Stepper({ n, name, onChange, className = '' }: { n: number; name: string; onChange: (n: number) => void; className?: string }) {
+  const t = useT()
+  const box = `flex h-10 w-28 shrink-0 items-center rounded-btn simple:h-12 ${className}`
+  if (n === 0)
+    return (
+      <button onClick={() => onChange(1)} className={`${box} justify-center gap-1 border-2 border-primary bg-bg text-meta font-extrabold tracking-wide text-primary uppercase`}>
+        <Icon d="plus" className="size-4" /> {t('Add')}
+      </button>
+    )
+  return (
+    <div className={`${box} justify-between bg-primary text-white`}>
+      <button aria-label={t('Less {name}', { name })} onClick={() => onChange(n - 1)} className="grid h-full w-10 place-items-center">
+        <Icon d="minus" className="size-5" />
+      </button>
+      <span className="text-card" aria-live="polite">
+        {n}
+      </span>
+      <button aria-label={t('More {name}', { name })} onClick={() => onChange(n + 1)} className="grid h-full w-10 place-items-center">
+        <Icon d="plus" className="size-5" />
+      </button>
+    </div>
+  )
+}
+
 const TABS = [
   { href: '/', label: 'Home', icon: 'home' },
   { href: '/orders', label: 'My orders', icon: 'list' },
@@ -132,6 +177,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const showNav = !gated && TABS.some((t) => t.href === path)
   return (
     <div className={`mx-auto min-h-dvh max-w-md bg-bg ${showNav ? 'pb-nav' : ''}`}>
+      <Splash />
       {ready && !joined && <Welcome />}
       {/* Hidden, not removed: Next needs the page segment rendered. */}
       <div hidden={gated}>{children}</div>
@@ -143,8 +189,9 @@ export function Shell({ children }: { children: ReactNode }) {
                 key={tab.href}
                 href={tab.href}
                 aria-current={path === tab.href ? 'page' : undefined}
-                className={`flex flex-1 flex-col items-center justify-center gap-1 text-center text-meta leading-tight font-semibold ${path === tab.href ? 'text-primary' : 'text-muted'}`}
+                className={`relative flex flex-1 flex-col items-center justify-center gap-1 text-center text-meta leading-tight ${path === tab.href ? 'font-extrabold text-ink' : 'font-semibold text-muted'}`}
               >
+                {path === tab.href && <span className="absolute top-0 h-1 w-10 rounded-b-full bg-accent" aria-hidden />}
                 <Icon d={tab.icon} className="size-6" />
                 {t(tab.label)}
               </Link>
@@ -164,13 +211,13 @@ export function SimpleToggle({ dark }: { dark?: boolean }) {
       role="switch"
       aria-checked={simple}
       onClick={() => setSimple(!simple)}
-      className={`flex h-12 shrink-0 items-center gap-2 text-meta font-bold simple:h-14 ${dark ? 'text-white' : 'text-ink'}`}
+      className={`flex h-11 shrink-0 items-center gap-2 text-meta font-bold simple:h-12 ${dark ? 'text-white' : 'text-ink'}`}
     >
-      <span className={`flex h-8 items-center gap-2 rounded-full px-3 simple:h-11 ${dark ? 'bg-white/15' : 'bg-tile'}`}>
+      <span className={`flex h-8 items-center gap-2 rounded-full px-3 simple:h-9 ${dark ? 'bg-white/15' : 'bg-tile'}`}>
         {t('Simple mode')}
-        <span className={`relative h-4 w-7 rounded-full transition-colors simple:h-6 simple:w-10 ${simple ? 'bg-white' : dark ? 'bg-white/35' : 'bg-line'}`}>
+        <span className={`relative h-4 w-7 rounded-full transition-colors simple:h-5 simple:w-9 ${simple ? 'bg-accent' : dark ? 'bg-white/35' : 'bg-line'}`}>
           <span
-            className={`absolute top-0.5 size-3 rounded-full transition-[left] simple:size-5 ${simple ? 'left-3.5 bg-primary simple:left-4.5' : 'left-0.5 bg-white'}`}
+            className={`absolute top-0.5 size-3 rounded-full transition-[left] simple:size-4 ${simple ? 'left-3.5 bg-primary simple:left-4.5' : 'left-0.5 bg-white'}`}
           />
         </span>
       </span>
@@ -189,7 +236,7 @@ export function LanguageToggle() {
           role="radio"
           aria-checked={lang === l}
           onClick={() => update({ lang: l })}
-          className={`min-h-14 rounded-btn border-2 text-base font-bold ${lang === l ? 'border-primary bg-primary-tint text-primary' : 'border-field'}`}
+          className={`min-h-12 rounded-btn border-2 text-base font-bold ${lang === l ? 'border-primary bg-primary-tint text-primary' : 'border-field'}`}
         >
           {l === 'en' ? 'English' : 'தமிழ்'}
         </button>
@@ -200,19 +247,21 @@ export function LanguageToggle() {
 
 export function TabHeader({ title }: { title: string }) {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-x-3 px-4 pt-2 pb-2">
+    <div className="flex flex-wrap items-center justify-between gap-x-3 px-4 pt-[calc(12px+env(safe-area-inset-top))] pb-3">
       <h1 className="text-display">{title}</h1>
       <SimpleToggle />
     </div>
   )
 }
 
-export function Screen({ title, children, footer, back = '/' }: { title: string; children: ReactNode; footer?: ReactNode; back?: string }) {
+// bar: optional row (category chips) that stays pinned under the title.
+export function Screen({ title, children, footer, back = '/', bar }: { title: string; children: ReactNode; footer?: ReactNode; back?: string; bar?: ReactNode }) {
   const router = useRouter()
   const t = useT()
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-10 flex items-center gap-1 border-b-hair border-line bg-bg px-2 py-1">
+      <header className="sticky top-0 z-10 border-b-hair border-line bg-bg pt-[calc(4px+env(safe-area-inset-top))]">
+        <div className="flex items-center gap-1 px-2 pb-1">
         <button
           aria-label={t('Back')}
           onClick={() => (history.length > 1 ? router.back() : router.push(back))}
@@ -221,6 +270,8 @@ export function Screen({ title, children, footer, back = '/' }: { title: string;
           <Icon d="back" />
         </button>
         <h1 className="line-clamp-2 flex-1 text-section">{title}</h1>
+        </div>
+        {bar}
       </header>
       <main className="flex-1 px-4 py-4">{children}</main>
       {footer && <div className="sticky bottom-0 z-10 border-t-hair border-line bg-bg px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))]">{footer}</div>}
@@ -228,32 +279,44 @@ export function Screen({ title, children, footer, back = '/' }: { title: string;
   )
 }
 
+// Bottom sheet on a native modal <dialog>: Escape, focus trap and an inert page behind come from the browser.
 export function Sheet({ open, onClose, title, children }: { open: boolean; onClose: () => void; title: string; children: ReactNode }) {
   const t = useT()
+  const ref = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const d = ref.current
+    if (open && d && !d.open) d.showModal()
+  }, [open])
   if (!open) return null
   return (
-    <div className="fixed inset-0 z-40 mx-auto flex max-w-md flex-col justify-end bg-black/50" onClick={onClose}>
-      <button aria-label={t('Close')} onClick={onClose} className="mr-4 mb-3 grid size-12 place-items-center self-end rounded-full bg-bg">
-        <Icon d="close" />
-      </button>
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={title}
-        onClick={(e) => e.stopPropagation()}
-        className="max-h-[80dvh] overflow-y-auto rounded-t-[20px] bg-bg px-4 pt-5 pb-[calc(24px+env(safe-area-inset-bottom))]"
-      >
-        <h2 className="mb-4 text-section">{title}</h2>
+    <dialog
+      ref={ref}
+      aria-label={title}
+      onCancel={(e) => {
+        e.preventDefault() // Escape: let the parent close it, so its state stays in step
+        onClose()
+      }}
+      onClick={(e) => e.target === e.currentTarget && onClose()} // tap on the dimmed backdrop
+      className="sheet mx-auto mt-auto mb-0 max-h-[85dvh] w-full max-w-md overflow-y-auto rounded-t-[20px] bg-bg p-0 text-ink backdrop:bg-black/50"
+    >
+      <div className="px-4 pt-3 pb-[calc(24px+env(safe-area-inset-bottom))]">
+        <div className="mx-auto mb-2 h-1 w-10 rounded-full bg-line" aria-hidden />
+        <div className="mb-4 flex items-center gap-2">
+          <h2 className="flex-1 text-section">{title}</h2>
+          <button aria-label={t('Close')} onClick={onClose} className="-mr-2 grid size-12 shrink-0 place-items-center rounded-full bg-tile">
+            <Icon d="close" />
+          </button>
+        </div>
         {children}
       </div>
-    </div>
+    </dialog>
   )
 }
 
 // Small uppercase chip that sits on a tile photo ("60 MINS").
 export function Chip({ children }: { children: ReactNode }) {
   return (
-    <span className="inline-block rounded-full bg-bg px-1.5 py-1 text-chip font-extrabold tracking-wide text-primary uppercase shadow-hair">
+    <span className="inline-block rounded-lg bg-accent px-2 py-1 text-chip font-extrabold tracking-wide text-black uppercase">
       {children}
     </span>
   )
@@ -280,7 +343,7 @@ export function Tile({ label, image, icon, chip, href, onClick, className = '', 
       <span className="mt-2 line-clamp-2 text-label font-semibold text-ink">{label}</span>
     </>
   )
-  const cls = `flex min-h-12 flex-col text-left active:opacity-70 simple:min-h-14 ${className}`
+  const cls = `flex min-h-12 flex-col text-left active:opacity-70 ${className}`
   return href ? (
     <Link href={href} className={cls}>
       {body}
@@ -301,7 +364,7 @@ export function placeName(a: Address) {
   return part ?? a.label
 }
 
-// Person/address switcher. `header` = big line in the teal home header; otherwise a compact row.
+// Person/address switcher. `header` = big line in the black home header; otherwise a compact row.
 export function OrderingFor({ header }: { header?: boolean }) {
   const { selected, targets, update, simple } = useStore()
   // Simple mode offers a switch only when there is a second address to switch to.
@@ -317,7 +380,7 @@ export function OrderingFor({ header }: { header?: boolean }) {
   const body = header ? (
     <span className="min-w-0 flex-1">
       <span className="block text-meta font-semibold text-white/80">{t('Deliver to')}</span>
-      <span className="flex items-center gap-1 text-display text-white">
+      <span className="flex items-center gap-1 text-section text-white">
         <span className="line-clamp-2">
           {t(selected.address.label)} · {placeName(selected.address)}
         </span>
@@ -353,7 +416,7 @@ export function OrderingFor({ header }: { header?: boolean }) {
                 update({ selectedId: x.address.id })
                 setOpen(false)
               }}
-              className={`flex w-full items-center gap-3 rounded-card border p-3 text-left ${x.address.id === selected.address.id ? 'border-primary bg-primary-tint' : 'border-line'}`}
+              className={`flex w-full items-center gap-3 p-3 ${option(x.address.id === selected.address.id)}`}
             >
               <Icon d="pin" className="size-5 shrink-0 text-primary" />
               <span className="min-w-0 flex-1">

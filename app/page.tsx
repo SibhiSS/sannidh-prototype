@@ -3,10 +3,10 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useMemo, useState, type ReactNode } from 'react'
-import { APP_NAME, BOOKABLE, CALL_NUMBER, COMING_SOON, GROCERY_ITEMS, REPAIR_TYPES, SERVICES, money, serviceImage, serviceName, startingPrice } from '@/lib/config'
+import { BOOKABLE, CALL_NUMBER, COMING_SOON, GROCERY_ITEMS, REPAIR_TYPES, SERVICES, money, serviceImage, serviceName, startingPrice } from '@/lib/config'
 import { useStore, useT, type Order } from '@/lib/store'
 import Feedback from '@/components/feedback'
-import { Icon, OrderingFor, Sheet, SimpleToggle, Tile, addBtn, type IconName } from '@/components/ui'
+import { Chip, Icon, OrderingFor, Sheet, SimpleToggle, Tile, Wordmark, type IconName } from '@/components/ui'
 
 // Extra words people might type for each bookable service.
 const EXTRA_WORDS: Record<string, string> = {
@@ -38,16 +38,17 @@ function SearchBar() {
   }, [q, t])
 
   return (
-    <div className="sticky top-0 z-20 bg-bg px-4 pt-2 pb-3 simple:hidden">
+    <div className="relative mt-3 simple:hidden">
       <form
         role="search"
         onSubmit={(e) => {
           e.preventDefault()
-          if (results[0]) router.push(results[0].href)
+          const first = results.find((r) => r.href)
+          if (first) router.push(first.href)
         }}
-        className="flex h-14 items-center gap-2 rounded-card border-2 border-field bg-bg px-3"
+        className="flex h-12 items-center gap-3 rounded-full bg-white px-4 text-ink focus-within:ring-4 focus-within:ring-accent"
       >
-        <Icon d="search" className="size-5 shrink-0 text-muted" />
+        <Icon d="search" className="size-5 shrink-0" />
         <input
           type="search"
           value={q}
@@ -58,19 +59,19 @@ function SearchBar() {
         />
       </form>
       {q.trim() && (
-        <ul className="absolute inset-x-4 top-full z-20 -mt-1 overflow-hidden rounded-card border-hair border-line bg-bg shadow-hair">
+        <ul className="absolute inset-x-0 top-full z-30 mt-2 max-h-[60dvh] overflow-y-auto rounded-card bg-bg text-ink shadow-xl">
           {results.length === 0 ? (
             <li className="px-4 py-3 text-meta text-muted">{t('No match. Try plumber, milk or auto.')}</li>
           ) : (
             results.map((r) => (
               <li key={r.label}>
                 {r.href ? (
-                  <Link href={r.href} className="flex min-h-12 flex-col justify-center border-b-hair border-line px-4 py-2 last:border-b-0">
+                  <Link href={r.href} className="flex min-h-12 flex-col justify-center border-b-hair border-line px-4 py-2 active:bg-tile">
                     <span className="text-card">{t(r.label)}</span>
                     <span className="text-meta text-muted">{t(r.sub, { p: r.price })}</span>
                   </Link>
                 ) : (
-                  <div className="flex min-h-12 flex-col justify-center border-b-hair border-line px-4 py-2 last:border-b-0">
+                  <div className="flex min-h-12 flex-col justify-center border-b-hair border-line px-4 py-2">
                     <span className="text-card text-muted">{t(r.label)}</span>
                     <span className="text-meta text-muted">{t(r.sub)}</span>
                   </div>
@@ -91,7 +92,11 @@ function ActiveOrder() {
   const o = orders.find((x) => x.status === 'sent' || x.status === 'confirmed')
   if (!o) return null
   return (
-    <Link href="/orders" className="mt-3 flex min-h-12 items-center gap-2 rounded-full bg-white/15 px-3 py-1.5 text-meta font-semibold text-white">
+    <Link href="/orders" className="mt-3 flex min-h-12 items-center gap-3 rounded-card bg-white/10 px-4 py-2 text-meta font-semibold text-white">
+      <span className="relative flex size-3 shrink-0" aria-hidden>
+        <span className="absolute inset-0 animate-ping rounded-full bg-accent motion-reduce:hidden" />
+        <span className="relative size-3 rounded-full bg-accent" />
+      </span>
       <span className="line-clamp-2 min-w-0 flex-1">
         {t(o.title)} · {t(!o.saved ? 'Not sent yet' : o.status === 'sent' ? 'Request sent' : 'Confirmed')}
       </span>
@@ -100,12 +105,13 @@ function ActiveOrder() {
   )
 }
 
+// Black band: the logo artwork is cut for dark backgrounds.
 function Header() {
   const t = useT()
   return (
-    <header className="bg-linear-to-b from-primary from-[90%] to-bg px-4 pt-[calc(8px+env(safe-area-inset-top))] pb-9 text-white">
+    <header className="relative z-20 rounded-b-[28px] bg-black px-4 pt-[calc(10px+env(safe-area-inset-top))] pb-5 text-white">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <span className="text-card font-extrabold tracking-tight">{APP_NAME}</span>
+        <Wordmark className="h-5 w-auto simple:h-6" />
         <div className="flex items-center">
           <SimpleToggle dark />
           <a href={`tel:${CALL_NUMBER}`} aria-label={t('Call us')} className="grid size-12 place-items-center rounded-full active:bg-white/10">
@@ -113,11 +119,25 @@ function Header() {
           </a>
         </div>
       </div>
-      <div className="mt-1">
+      <div className="mt-2">
         <OrderingFor header />
       </div>
+      <SearchBar />
       <ActiveOrder />
     </header>
+  )
+}
+
+// Large tile for the two daily services: name top-left, cut-out photo bottom-right.
+function BigTile({ label, image, chip, href }: { label: string; image: string; chip?: string; href: string }) {
+  return (
+    <Link href={href} className="relative flex h-36 flex-col items-start overflow-hidden rounded-card bg-tile p-3 active:opacity-80 simple:h-44">
+      <span className="relative z-[1] text-card leading-tight">{label}</span>
+      {chip && <span className="relative z-[1] mt-2"><Chip>{chip}</Chip></span>}
+      <span className="absolute -right-3 -bottom-3 size-28 simple:size-32">
+        <Image src={image} alt="" fill sizes="144px" className="object-contain" />
+      </span>
+    </Link>
   )
 }
 
@@ -142,6 +162,11 @@ const cardTitle = (o: Order, t: ReturnType<typeof useT>) => {
   return t(o.title)
 }
 
+// Groceries and rides are the daily ones, so they get the big tiles.
+const isBig = (k: string) => k === 'groceries' || k === 'ride'
+const BIG = SERVICES.filter((s) => isBig(s.key))
+const SMALL = SERVICES.filter((s) => !isBig(s.key))
+
 const SOON_ICON: Record<string, IconName> = {
   scissors: 'scissors', massage: 'massage', walk: 'walk', cooking: 'cooking', paw: 'paw', plant: 'plant', car: 'car', file: 'file', printer: 'printer',
   music: 'music', fire: 'fire', book: 'book', flower: 'flower', confetti: 'confetti', heartbeat: 'heartbeat', steth: 'steth', drop: 'drop', pill: 'pill',
@@ -156,64 +181,65 @@ export default function Home() {
   return (
     <>
       <Header />
-      <SearchBar />
 
       <main className="pb-6">
         {/* Above the tiles, so it is on the first screen without scrolling. */}
-        <div className="mb-4 hidden px-4 pt-2 simple:block">
-          <a href={`tel:${CALL_NUMBER}`} className="flex h-16 w-full items-center justify-center gap-3 rounded-card bg-primary text-xl font-extrabold text-white">
-            <Icon d="phone" className="size-7" /> {t('Call us to book')}
+        <div className="hidden px-4 pt-5 simple:block">
+          <a href={`tel:${CALL_NUMBER}`} className="flex min-h-14 w-full items-center justify-center gap-3 rounded-card bg-accent px-4 text-section text-black">
+            <Icon d="phone" className="size-6" /> {t('Call us to book')}
           </a>
         </div>
 
-        <section className="px-4 pt-1">
-          <h2 className="sr-only">{t('Services')}</h2>
-          <div className="grid grid-cols-3 gap-x-2.5 gap-y-4 simple:grid-cols-2 simple:gap-4">
-            {SERVICES.map((s) => (
-              <Tile
-                key={s.key}
-                image={s.image}
-                label={t(s.name)}
-                chip={'eta' in s ? t(s.eta) : undefined}
-                href={s.href ?? undefined}
-                onClick={s.href ? undefined : () => setRepairs(true)}
-              />
+        <section className="px-4 pt-5">
+          <h2 className="mb-3 text-section">{t('Services')}</h2>
+          <div className="grid grid-cols-2 gap-3">
+            {BIG.map((s) => (
+              <BigTile key={s.key} label={t(s.name)} image={s.image} chip={'eta' in s ? t(s.eta) : undefined} href={s.href!} />
+            ))}
+          </div>
+          <div className="mt-4 grid grid-cols-3 gap-x-3 gap-y-4">
+            {SMALL.map((s) => (
+              <Tile key={s.key} image={s.image} label={t(s.name)} href={s.href ?? undefined} onClick={s.href ? undefined : () => setRepairs(true)} />
             ))}
           </div>
         </section>
 
-        <Link
-          href="/repairs/plumbing"
-          className="mx-4 mt-4 flex items-center gap-3 rounded-card bg-primary-tint p-4 simple:hidden"
-        >
-          <span className="grid size-10 shrink-0 place-items-center rounded-full bg-bg text-primary">
-            <Icon d="pipe" className="size-5" />
+        <Link href="/repairs/plumbing" className="mx-4 mt-6 flex min-h-32 overflow-hidden rounded-card bg-accent text-black active:opacity-90 simple:hidden">
+          <span className="flex flex-1 flex-col items-start justify-center p-4">
+            <span className="text-section">{t('Plumber or electrician at your door')}</span>
+            <span className="mt-1 text-meta font-semibold">{t('Visit from {p}', { p: money(199) })}</span>
+            <span className="mt-3 inline-flex h-9 items-center gap-1 rounded-full bg-black px-4 text-meta font-bold text-white">
+              {t('Book')} <Icon d="right" className="size-4" />
+            </span>
           </span>
-          <span className="min-w-0 flex-1">
-            <span className="block text-card text-ink">{t('Plumber or electrician at your door')}</span>
-            <span className="block text-meta font-semibold text-primary">{t('Visit from {p}', { p: money(199) })}</span>
+          <span className="relative w-[38%] shrink-0">
+            <Image src="/images/options/repair-plumbing.webp" alt="" fill sizes="160px" className="object-cover" />
           </span>
-          <Icon d="right" className="size-5 text-primary" />
         </Link>
 
         {orders.length > 0 && (
           <Section title={t('Book again')} className="simple:hidden">
             <div className="no-scrollbar flex gap-3 overflow-x-auto px-4 pb-1">
               {orders.slice(0, 6).map((o) => (
-                <div key={o.id} className="flex w-[164px] shrink-0 flex-col">
-                  <Link href={o.href} onClick={() => setRepeat(o)} className="relative block aspect-[4/3] overflow-hidden rounded-card bg-tile">
-                    <Image src={serviceImage(o.service)} alt="" fill sizes="164px" className="object-contain p-2" />
-                  </Link>
-                  <p className="mt-2 truncate text-meta text-muted">{t(serviceName(o.service))}</p>
-                  {/* line-clamp wraps at word boundaries, so text is never cut mid-word */}
-                  <p className="line-clamp-2 min-h-[2lh] text-card">{cardTitle(o, t)}</p>
-                  <p className="mt-0.5 line-clamp-2 text-meta text-muted">{t(o.address.label)}</p>
-                  <div className="mt-auto flex justify-end pt-2">
-                    <Link href={o.href} onClick={() => setRepeat(o)} className={`${addBtn} h-12`}>
-                      {t('Book')}
-                    </Link>
-                  </div>
-                </div>
+                <Link
+                  key={o.id}
+                  href={o.href}
+                  onClick={() => setRepeat(o)}
+                  className="flex w-60 shrink-0 flex-col rounded-card border-2 border-line p-3 active:bg-tile"
+                >
+                  <span className="flex items-center gap-3">
+                    <span className="relative size-14 shrink-0 overflow-hidden rounded-btn bg-tile">
+                      <Image src={serviceImage(o.service)} alt="" fill sizes="64px" className="object-contain p-1" />
+                    </span>
+                    <span className="min-w-0">
+                      <span className="block truncate text-meta text-muted">{t(serviceName(o.service))}</span>
+                      {/* line-clamp wraps at word boundaries, so text is never cut mid-word */}
+                      <span className="line-clamp-2 text-card">{cardTitle(o, t)}</span>
+                      <span className="block truncate text-meta text-muted">{t(o.address.label)}</span>
+                    </span>
+                  </span>
+                  <span className="mt-3 flex h-10 items-center justify-center rounded-btn bg-primary text-meta font-bold text-white">{t('Book')}</span>
+                </Link>
               ))}
             </div>
           </Section>
@@ -226,15 +252,17 @@ export default function Home() {
         <section className="mt-8 px-4 simple:hidden">
           <h2 className="text-section">{t('Coming soon')}</h2>
           <p className="mt-1 mb-4 text-meta text-muted">{t('More services are on the way. These cannot be booked yet.')}</p>
-          <div className="space-y-4">
+          <div className="space-y-5">
             {COMING_SOON.map((g) => (
               <div key={g.group}>
-                <h3 className="mb-2 text-meta font-bold tracking-wide text-muted uppercase">{t(g.group)}</h3>
-                <ul className="flex flex-wrap gap-2">
+                <h3 className="mb-2 text-meta font-bold text-ink">{t(g.group)}</h3>
+                <ul className="grid grid-cols-3 gap-x-3 gap-y-3">
                   {g.items.map((i) => (
-                    <li key={i.name} className="flex min-h-9 items-center gap-1.5 rounded-full bg-tile px-3 py-1.5 text-label font-semibold text-ink">
-                      <Icon d={SOON_ICON[i.icon]} className="size-4 shrink-0 text-muted" />
-                      {t(i.name)}
+                    <li key={i.name} className="flex flex-col items-center text-center">
+                      <span className="grid h-14 w-full place-items-center rounded-card bg-tile text-muted">
+                        <Icon d={SOON_ICON[i.icon]} className="size-6" />
+                      </span>
+                      <span className="mt-1.5 line-clamp-3 text-meta text-muted">{t(i.name)}</span>
                     </li>
                   ))}
                 </ul>
@@ -245,7 +273,7 @@ export default function Home() {
       </main>
 
       <Sheet open={repairs} onClose={() => setRepairs(false)} title={t('Home repairs')}>
-        <div className="grid grid-cols-3 gap-3 simple:grid-cols-2">
+        <div className="grid grid-cols-3 gap-3">
           {REPAIR_TYPES.map((r) => (
             <Tile key={r.key} cover image={r.image} label={t(r.name)} chip={t('{p} visit', { p: money(r.visit) })} href={`/repairs/${r.key}`} />
           ))}
